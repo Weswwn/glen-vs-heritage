@@ -36,10 +36,15 @@ ul, ol { list-style: none; }
 .court::after { top: 50%; width: clamp(5rem, 17vw, 13rem); aspect-ratio: 1; border: 3px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); }
 
 main { max-width: 72rem; margin: 0 auto; padding: 0 var(--gutter) 4rem; }
-.lede { font: 800 clamp(1.75rem, 4vw, 2.75rem)/1.1 var(--display); max-width: 24ch; padding: 2.5rem 0 1rem; text-wrap: balance; }
+.lede { font: 800 clamp(1.75rem, 4vw, 2.75rem)/1.1 var(--display); max-width: 30ch; padding: 2.5rem 0 1rem; text-wrap: balance; }
 section { padding-top: 3rem; }
 section > h2 { font: 800 1.75rem/1.1 var(--display); margin-bottom: 1rem; }
 .note { color: var(--muted); max-width: 60ch; }
+
+/* Team icons take the text colour. A badge adds the team colour behind it. */
+.icon { width: 1em; height: 1em; margin-right: .3em; vertical-align: -.12em; fill: currentColor; }
+.badge { width: 1.5em; height: 1.5em; padding: .25em; margin-right: .4em; vertical-align: -.4em; }
+.lede .badge { width: 1.1em; height: 1.1em; padding: .15em; margin-right: .3em; vertical-align: -.2em; }
 
 /* Series: each game is filled with the winner's colour, so the run reads at a glance */
 .series { display: grid; grid-template-columns: 13rem 1fr; gap: 1.5rem; padding: 1.5rem 0; border-top: 1px solid var(--rule); }
@@ -76,5 +81,6 @@ td.behind { color: var(--muted); }
   .series { grid-template-columns: 1fr; gap: 1rem; }
   .lineup { grid-column: 1; }
   .game { padding: .65rem .7rem .75rem; min-height: 7rem; }
+  .game .icon { display: block; margin-bottom: .15em; }
   .cards { grid-template-columns: 1fr 1fr; gap: .75rem; }
 }

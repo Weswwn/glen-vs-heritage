@@ -1,3 +1,4 @@
+import { teamIcon } from "./icons.ts";
 import { parseRivalry } from "./parse.ts";
 import { fullName, other, playerRecords, seriesResult, summarize } from "./stats.ts";
 import type { PlayerRecord, Summary } from "./stats.ts";
@@ -38,11 +39,13 @@ function renderCourt(data: Rivalry, sum: Summary): void {
     ...SIDES.map(half));
 }
 
-function headline(data: Rivalry, sum: Summary): string {
-  if (!sum.holder) return "No series decided yet.";
+function renderHeadline(data: Rivalry, sum: Summary): HTMLElement {
+  if (!sum.holder) return el("p", "lede", "No series decided yet.");
   const { name } = data.teams[sum.holder];
   const run = sum.streak > 1 ? `has won ${sum.streak} straight series` : "won the last series";
-  return `${name} ${run} and holds the bragging rights.`;
+  return el("p", "lede",
+    teamIcon(sum.holder, `icon badge ${sum.holder}`),
+    `${name} ${run} and holds the bragging rights.`);
 }
 
 function renderSeries(series: Series, data: Rivalry): HTMLElement {
@@ -58,7 +61,7 @@ function renderSeries(series: Series, data: Rivalry): HTMLElement {
     return el("li", `game ${won}`,
       label,
       el("div", "",
-        el("b", "", teams[won].name),
+        el("b", "", teamIcon(won), teams[won].name),
         el("span", "", score ? `${score[won]}–${score[other(won)]}` : "No score yet")));
   }));
   games.style.setProperty("--count", String(series.games.length || 1));
@@ -72,7 +75,7 @@ function renderSeries(series: Series, data: Rivalry): HTMLElement {
   return el("article", "series",
     el("div", "",
       el("h3", "", series.name),
-      el("p", "result", result),
+      el("p", "result", winner ? teamIcon(winner, `icon badge ${winner}`) : null, result),
       where ? el("p", "note", where) : null),
     games,
     lineups.length > 0 ? el("div", "lineup", ...lineups) : null);
@@ -155,7 +158,7 @@ async function start(): Promise<void> {
     const sum = summarize(data);
     renderCourt(data, sum);
     main.replaceChildren(
-      el("p", "lede", headline(data, sum)),
+      renderHeadline(data, sum),
       el("section", "", el("h2", "", "Every series"),
         ...[...data.series].reverse().map((s) => renderSeries(s, data))),
       renderNumbers(data, sum),

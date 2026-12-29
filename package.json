@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "npm run build && python3 -m http.server 4173 --bind 127.0.0.1 --directory dist",
+    "start": "npm run build && node scripts/serve.ts",
     "test": "tsc && node --test 'test/*.test.ts'",
     "typecheck": "tsc",
     "build": "rm -rf dist && tsc -p tsconfig.build.json && cp -R index.html styles.css data photos dist/"

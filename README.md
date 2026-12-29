@@ -22,6 +22,7 @@ Then open http://localhost:4173. Run `npm start` again after a change.
 - `src/types.ts`: the shape of the data
 - `src/parse.ts`: checks `rivalry.json` against those types when it loads
 - `src/stats.ts`: works out standings and player records
+- `src/icons.ts`: the team icons
 - `src/app.ts`: draws the page
 
 ## Add players
