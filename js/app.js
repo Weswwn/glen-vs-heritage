@@ -87,7 +87,7 @@ function renderPlayers(data) {
   };
   const column = (side) => {
     const list = records.filter((p) => p.team === side)
-      .sort((a, b) => b.seriesWon - a.seriesWon || b.points - a.points || a.name.localeCompare(b.name));
+      .sort((a, b) => b.seriesWon - a.seriesWon || a.seriesLost - b.seriesLost || b.points - a.points || a.name.localeCompare(b.name));
     return el("div", "",
       el("h3", side, data.teams[side].name),
       list.length ? el("ul", "", ...list.map(line)) : el("p", "note", "No players added yet."));

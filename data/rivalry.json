@@ -8,10 +8,13 @@
     { "id": "jeff-hsu", "name": "Jeff Hsu", "team": "glen" },
     { "id": "nick-sung", "name": "Nick Sung", "team": "glen" },
     { "id": "logan-wong", "name": "Logan Wong", "team": "glen" },
+    { "id": "dylan-sadat", "name": "Dylan Sadat", "team": "glen" },
     { "id": "damien-yeo", "name": "Damien Yeo", "team": "heritage" },
     { "id": "jason-soon", "name": "Jason Soon", "team": "heritage" },
     { "id": "andrew-park", "name": "Andrew Park", "team": "heritage" },
-    { "id": "brian-diep", "name": "Brian Diep", "team": "heritage" }
+    { "id": "brian-diep", "name": "Brian Diep", "team": "heritage" },
+    { "id": "jay-cheong", "name": "Jay Cheong", "team": "heritage" },
+    { "id": "brennan-park", "name": "Brennan Park", "team": "heritage" }
   ],
   "series": [
     {
@@ -36,7 +39,10 @@
       "bestOf": 3,
       "date": null,
       "location": null,
-      "roster": { "glen": [], "heritage": [] },
+      "roster": {
+        "glen": ["wesley-wen", "nick-sung", "logan-wong", "dylan-sadat"],
+        "heritage": ["andrew-park", "jay-cheong", "brennan-park", "brian-diep"]
+      },
       "games": [
         { "winner": "heritage", "score": null },
         { "winner": "glen", "score": null },
