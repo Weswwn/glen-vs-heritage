@@ -1,0 +1,35 @@
+{
+  "teams": {
+    "glen": { "name": "Glen", "school": "Gleneagle Secondary" },
+    "heritage": { "name": "Heritage", "school": "Heritage Woods Secondary" }
+  },
+  "players": [],
+  "series": [
+    {
+      "id": "2026-summer",
+      "name": "Summer 2026",
+      "bestOf": 3,
+      "date": null,
+      "location": null,
+      "roster": { "glen": [], "heritage": [] },
+      "games": [
+        { "winner": "heritage", "score": null },
+        { "winner": "glen", "score": null },
+        { "winner": "glen", "score": null }
+      ]
+    },
+    {
+      "id": "2026-winter",
+      "name": "Winter 2026",
+      "bestOf": 3,
+      "date": null,
+      "location": null,
+      "roster": { "glen": [], "heritage": [] },
+      "games": [
+        { "winner": "heritage", "score": null },
+        { "winner": "glen", "score": null },
+        { "winner": "glen", "score": null }
+      ]
+    }
+  ]
+}
