@@ -49,7 +49,9 @@ function sweepFacts(decided: readonly Decided[], team: PerSide<string>): Fact[] 
     }
   }
   if (count >= 2 && decided.every(({ series }) => series.games.length === series.bestOf)) {
-    facts.push({ side: null, text: `Nobody has been swept. ${count === 2 ? "Both" : `All ${count}`} series went to a deciding game.` });
+    const lengths = new Set(decided.map(({ series }) => series.bestOf));
+    const distance = lengths.size === 1 ? `all ${[...lengths].join("")} games` : "the full distance";
+    facts.push({ side: null, text: `Nobody has been swept. ${count === 2 ? "Both" : `All ${count}`} series went ${distance}.` });
   }
   return facts;
 }

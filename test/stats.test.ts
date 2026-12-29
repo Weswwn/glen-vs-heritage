@@ -97,6 +97,7 @@ test("trivia is worked out from the results", () => {
   ];
   const found = facts(raw(series("one", heritageFirst), series("two", scored)));
   assert.match(found, /H has won Game 1 in both series and still lost both/);
+  assert.match(found, /Nobody has been swept. Both series went all 3 games/);
   assert.match(found, /G has come back from a Game 1 loss to win 2 series/);
   assert.match(found, /closer than H’s 11–10 win in Game 1 of two/);
   assert.match(found, /bigger than G’s 11–7 in Game 3 of two/);
