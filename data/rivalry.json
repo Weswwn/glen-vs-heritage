@@ -48,7 +48,7 @@
         "heritage": ["andrew-park", "jay-cheong", "brennan-chow", "brian-diep"]
       },
       "awards": [
-        { "title": "Least Valuable Player", "player": "brennan-chow" }
+        { "title": "Least Valuable Player", "player": "brennan-chow", "note": "Most airballs of the series." }
       ],
       "games": [
         { "winner": "heritage", "score": { "glen": 10, "heritage": 11 } },
