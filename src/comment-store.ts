@@ -14,7 +14,7 @@ export interface Comment {
   readonly at: number;
 }
 
-const POST_RESULTS = ["ok", "wrong_password", "too_fast"] as const;
+const POST_RESULTS = ["ok", "too_fast"] as const;
 export type PostResult = (typeof POST_RESULTS)[number];
 
 export interface CommentStore {
@@ -22,7 +22,7 @@ export interface CommentStore {
   readonly preview: boolean;
   /** Oldest first. */
   readonly list: (series: string) => Promise<readonly Comment[]>;
-  readonly add: (series: string, comment: Pick<Comment, "side" | "text">, password: string) => Promise<PostResult>;
+  readonly add: (series: string, comment: Pick<Comment, "side" | "text">) => Promise<PostResult>;
 }
 
 const NEWEST = 200;
@@ -57,9 +57,9 @@ export function supabaseStore({ url, publishableKey }: SupabaseConfig): CommentS
       });
       return parseComments(await call(`comments?${query}`)).toReversed();
     },
-    add: async (series, { side, text }, password) => {
+    add: async (series, { side, text }) => {
       const raw = await call("rpc/post_comment", {
-        method: "POST", body: JSON.stringify({ password, series, side, body: text }),
+        method: "POST", body: JSON.stringify({ series, side, body: text }),
       });
       const result = POST_RESULTS.find((r) => r === raw);
       if (!result) throw new Error("Unexpected reply from post_comment");
@@ -68,7 +68,7 @@ export function supabaseStore({ url, publishableKey }: SupabaseConfig): CommentS
   };
 }
 
-/** Same rows as the database, kept in this browser. Any password works. */
+/** Same rows as the database, kept in this browser. */
 export function browserStore(storage: Storage): CommentStore {
   const key = (series: string): string => `glen-vs-heritage-anonymous-preview-${series}`;
   const rows = (series: string): readonly unknown[] => {

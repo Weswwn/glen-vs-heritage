@@ -1,15 +1,10 @@
-import type { Comment, CommentStore, PostResult } from "./comment-store.ts";
+import type { Comment, CommentStore } from "./comment-store.ts";
 import { el } from "./dom.ts";
 import { teamIcon } from "./icons.ts";
 import { SIDES } from "./types.ts";
 import type { Rivalry, Series, Side } from "./types.ts";
 
 const MAX_TEXT = 280;
-const PASSWORD_KEY = "glen-vs-heritage-group-password";
-const PROBLEMS: Readonly<Record<Exclude<PostResult, "ok">, string>> = {
-  wrong_password: "That’s not the group password. Check the group chat and try again.",
-  too_fast: "Too much trash talk at once. Wait a minute and try again.",
-};
 
 function renderComment(comment: Comment, teams: Rivalry["teams"]): HTMLElement {
   const at = new Date(comment.at);
@@ -29,16 +24,6 @@ function labelled(label: string, control: HTMLElement): HTMLLabelElement {
 export type RenderComments = (series: Series, open: boolean) => HTMLElement;
 
 export function createComments(teams: Rivalry["teams"], store: CommentStore): RenderComments {
-  let password = localStorage.getItem(PASSWORD_KEY);
-  // Every series has its own form, so they all follow the same password.
-  const followers: (() => void)[] = [];
-  const setPassword = (next: string | null): void => {
-    password = next;
-    if (next === null) localStorage.removeItem(PASSWORD_KEY);
-    else localStorage.setItem(PASSWORD_KEY, next);
-    for (const follow of followers) follow();
-  };
-
   return (series, open) => {
     const sides = SIDES.map((side) => {
       const radio = el("input", "");
@@ -60,17 +45,6 @@ export function createComments(teams: Rivalry["teams"], store: CommentStore): Re
     const updateLeft = (): void => { left.textContent = `${MAX_TEXT - message.value.length} characters left`; };
     message.addEventListener("input", updateLeft);
     updateLeft();
-
-    const passwordInput = el("input", "");
-    passwordInput.type = "password";
-    passwordInput.autocomplete = "off";
-    const passwordLabel = labelled("Group password", passwordInput);
-    const syncPassword = (): void => {
-      passwordLabel.hidden = password !== null;
-      passwordInput.required = password === null;
-    };
-    followers.push(syncPassword);
-    syncPassword();
 
     const post = el("button", "post", "Post");
     post.type = "submit";
@@ -98,20 +72,16 @@ export function createComments(teams: Rivalry["teams"], store: CommentStore): Re
       const text = message.value.trim();
       const side = chosen();
       if (!text || !side) return;
-      const attempt = password ?? passwordInput.value;
       problem.textContent = "";
       post.disabled = true;
       try {
-        const result = await store.add(series.id, { side, text }, attempt);
+        const result = await store.add(series.id, { side, text });
         if (result === "ok") {
-          if (password === null) setPassword(attempt);
-          passwordInput.value = "";
           message.value = "";
           updateLeft();
           await refresh();
         } else {
-          if (result === "wrong_password") setPassword(null);
-          problem.textContent = PROBLEMS[result];
+          problem.textContent = "Too much trash talk at once. Wait a minute and try again.";
         }
       } catch (err: unknown) {
         console.error(err);
@@ -122,7 +92,7 @@ export function createComments(teams: Rivalry["teams"], store: CommentStore): Re
     };
 
     const form = el("form", "comment-form",
-      picker, labelled("Message", message), passwordLabel, problem,
+      picker, labelled("Message", message), problem,
       el("div", "comment-send", post, left));
     form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -133,7 +103,7 @@ export function createComments(teams: Rivalry["teams"], store: CommentStore): Re
     const talk = el("details", "talk",
       el("summary", "", "Trash talk", count),
       store.preview
-        ? el("p", "note", "Preview only. Comments stay in this browser, and any password works.") : null,
+        ? el("p", "note", "Preview only. Comments stay in this browser.") : null,
       status, feed, form);
     talk.open = open;
     return talk;

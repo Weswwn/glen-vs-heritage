@@ -1,10 +1,5 @@
 -- Anonymous comments for Glen vs Heritage.
 -- Paste this whole file into the Supabase SQL Editor and press Run. It is safe to run again.
--- Then set the group password on its own (never save the real one in this repo, it is public):
---   select private.set_group_password('your group password');
-
-create schema if not exists extensions;
-create extension if not exists pgcrypto with schema extensions;
 
 create table if not exists public.comments (
   id bigint generated always as identity primary key,
@@ -23,36 +18,12 @@ grant select on public.comments to anon;
 drop policy if exists "Anyone can read comments" on public.comments;
 create policy "Anyone can read comments" on public.comments for select to anon using (true);
 
--- The password hash lives in a schema the website cannot reach.
-create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
-create table if not exists private.settings (
-  only_row boolean primary key default true check (only_row),
-  password_hash text not null
-);
+-- An earlier version of this script asked for a group password.
+drop function if exists public.post_comment(text, text, text, text);
 
-create or replace function private.set_group_password(new_password text) returns text
-language plpgsql set search_path = '' as $$
-begin
-  if new_password is null or char_length(new_password) < 8 then
-    raise exception 'Use at least 8 characters';
-  end if;
-  insert into private.settings (password_hash)
-  values (extensions.crypt(new_password, extensions.gen_salt('bf', 8)))
-  on conflict (only_row) do update set password_hash = excluded.password_hash;
-  return 'Password saved';
-end $$;
-revoke all on function private.set_group_password(text) from public, anon, authenticated;
-
-create or replace function public.post_comment(password text, series text, side text, body text) returns text
+create or replace function public.post_comment(series text, side text, body text) returns text
 language plpgsql security definer set search_path = '' as $$
 begin
-  if not exists (
-    select 1 from private.settings s
-    where s.password_hash = extensions.crypt(post_comment.password, s.password_hash)
-  ) then
-    return 'wrong_password';
-  end if;
   -- Stops one person flooding the page: 10 comments a minute across the whole site.
   if (select count(*) from public.comments c where c.created_at > now() - interval '1 minute') >= 10 then
     return 'too_fast';
@@ -61,5 +32,5 @@ begin
   values (post_comment.series, post_comment.side, trim(post_comment.body));
   return 'ok';
 end $$;
-revoke all on function public.post_comment(text, text, text, text) from public, anon, authenticated;
-grant execute on function public.post_comment(text, text, text, text) to anon;
+revoke all on function public.post_comment(text, text, text) from public, anon, authenticated;
+grant execute on function public.post_comment(text, text, text) to anon;

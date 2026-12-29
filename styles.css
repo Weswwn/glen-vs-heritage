@@ -204,7 +204,7 @@ td.behind { color: var(--muted); }
 .sides input { margin: 0; accent-color: currentColor; }
 .problem { color: #b3141f; font-weight: 600; }
 .problem:empty, .talk > .note:empty { display: none; }
-.comment-form input[type="password"], .comment-form textarea { width: 100%; padding: .6rem .7rem; border: 1px solid #858b95; border-radius: 0; background: #fff; color: var(--ink); font: 1rem/1.4 var(--body); resize: vertical; }
+.comment-form textarea { width: 100%; padding: .6rem .7rem; border: 1px solid #858b95; border-radius: 0; background: #fff; color: var(--ink); font: 1rem/1.4 var(--body); resize: vertical; }
 .comment-form :is(input, textarea, button):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .comment-send { display: flex; align-items: center; gap: 1rem; font-size: .875rem; }
 .post { padding: .7rem 1.5rem; border: 0; background: var(--ink); color: #fff; font: 600 1rem/1 var(--body); cursor: pointer; }

@@ -84,13 +84,16 @@ Add an `awards` list to a series. `note` is optional. Awards also show in the pl
 
 ## Set up comments
 
-Comments are anonymous. Posting needs a group password, which the database checks.
+Comments are anonymous, and anyone with the link can post one.
 
 1. In a Supabase project, open the SQL Editor, paste in all of `supabase/comments.sql` and run it.
-2. Run `select private.set_group_password('...');` with your own password. Run it again any time to change it.
-3. Put the Project URL and Publishable key in `src/config.ts`. Both are safe to be public. Never use a secret key.
+2. Put the Project URL and Publishable key in `src/config.ts`. Both are safe to be public. Never use a secret key.
 
-To delete a comment, open the `comments` table in the Supabase Table Editor and delete its row.
+To delete a comment, open the `comments` table in the Supabase Table Editor and delete its row. To stop all new comments, run this in the SQL Editor:
+
+```sql
+revoke execute on function public.post_comment(text, text, text) from anon;
+```
 
 Free Supabase projects pause after about a week with little activity. Resume one from the Supabase dashboard.
 
