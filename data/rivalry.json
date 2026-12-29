@@ -50,6 +50,7 @@
       },
       "injured": [{ "player": "damien-yeo" }],
       "awards": [
+        { "title": "Most Valuable Player", "player": "logan-wong", "note": "The hustler who grabbed all the rebounds." },
         { "title": "Least Valuable Player", "player": "brennan-chow", "note": "Most airballs of the series." }
       ],
       "games": [
