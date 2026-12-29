@@ -34,6 +34,8 @@ export function parseRivalry(raw: unknown): ParseResult {
     v === null || v === undefined ? null : text(v, where);
   const count = (v: unknown, where: string): number =>
     isCount(v) ? v : report(`${where} must be a whole number`, 0);
+  const optionalCount = (v: unknown, where: string): number | null =>
+    v === null || v === undefined ? null : count(v, where);
   const side = (v: unknown, where: string): Side =>
     isSide(v) ? v : report(`${where} must be "glen" or "heritage"`, "glen");
   const perSide = <T>(v: unknown, where: string, read: (v: unknown, where: string) => T): PerSide<T> => {
@@ -64,6 +66,8 @@ export function parseRivalry(raw: unknown): ParseResult {
       id,
       firstName: text(o["firstName"], `${where} firstName`),
       lastName: text(o["lastName"], `${where} lastName`),
+      nickname: optionalText(o["nickname"], `${where} nickname`),
+      number: optionalCount(o["number"], `${where} number`),
       team: side(o["team"], `${where} team`),
       photo,
     };

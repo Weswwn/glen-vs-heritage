@@ -142,6 +142,8 @@ function renderCard(p: PlayerRecord, tag: "li" | "div"): HTMLElement {
     renderPortrait(p),
     el("div", "plate",
       el("h4", "", el("span", "first", p.firstName), " ", el("span", "last", p.lastName)),
+      p.nickname === null ? null : el("p", "nickname", `“${p.nickname}”`),
+      p.number === null ? null : el("p", "number", `#${p.number}`),
       el("p", "record", `${p.seriesWon}–${p.seriesLost} in series`),
       p.scoredGames > 0 ? el("p", "", `${(p.points / p.scoredGames).toFixed(1)} points a game`) : null,
       ...p.played.map((name) => el("p", "", name))));

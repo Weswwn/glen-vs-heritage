@@ -38,7 +38,7 @@ Add each person once to `players`, then list their ids in the `roster` of every 
 "roster": { "glen": ["sam"], "heritage": ["alex"] }
 ```
 
-`team` is `glen` or `heritage`. `photo` is a file in `photos/`, ideally cropped to 7:8 (such as 560 by 640). Use `null` to show initials instead.
+`team` is `glen` or `heritage`. `photo` is a file in `photos/`, ideally cropped to 7:8 (such as 560 by 640). Use `null` to show initials instead. You can also add `"nickname": "Slim"` and `"number": 8` for a nickname and jersey number.
 
 ## Add scores
 

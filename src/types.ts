@@ -11,6 +11,9 @@ export interface Player {
   readonly id: string;
   readonly firstName: string;
   readonly lastName: string;
+  readonly nickname: string | null;
+  /** Jersey number. */
+  readonly number: number | null;
   readonly team: Side;
   /** File name inside photos/, or null to show initials. */
   readonly photo: string | null;

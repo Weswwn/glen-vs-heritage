@@ -8,7 +8,7 @@
     { "id": "jeff-hsu", "firstName": "Jeff", "lastName": "Hsu", "team": "glen", "photo": "jeff-hsu.jpg" },
     { "id": "nick-sung", "firstName": "Nick", "lastName": "Sung", "team": "glen", "photo": "nick-sung.jpg" },
     { "id": "logan-wong", "firstName": "Logan", "lastName": "Wong", "team": "glen", "photo": "logan-wong.jpg" },
-    { "id": "dylan-sadat", "firstName": "Dylan", "lastName": "Sadat", "team": "glen", "photo": "dylan-sadat.jpg" },
+    { "id": "dylan-sadat", "firstName": "Dylan", "lastName": "Sadat", "nickname": "Egg White", "number": 8, "team": "glen", "photo": "dylan-sadat.jpg" },
     { "id": "damien-yeo", "firstName": "Damien", "lastName": "Yeo", "team": "heritage", "photo": "damien-yeo.jpg" },
     { "id": "jason-soon", "firstName": "Jason", "lastName": "Soon", "team": "heritage", "photo": "jason-soon.jpg" },
     { "id": "andrew-park", "firstName": "Andrew", "lastName": "Park", "team": "heritage", "photo": "andrew-park.jpg" },

@@ -74,6 +74,14 @@ test("common typing mistakes are all reported", () => {
   assert.match(found, /"nobody" is not in the players list/);
 });
 
+test("nickname and jersey number are optional, and 0 is a real number", () => {
+  const sam = { id: "s", firstName: "S", lastName: "Z", team: "glen" };
+  const read = (extra: object) => parsed({ ...raw(), players: [{ ...sam, ...extra }] }).players[0];
+  assert.equal(read({})?.nickname, null);
+  assert.equal(read({ number: 0 })?.number, 0);
+  assert.match(problems({ ...raw(), players: [{ ...sam, number: "8" }] }), /number must be a whole number/);
+});
+
 test("wrong types are reported, not thrown", () => {
   assert.match(problems(null), /rivalry.json must be an object/);
   assert.match(problems(raw(series("one", [{ score: { glen: "21", heritage: 15 } }]))), /glen must be a whole number/);
