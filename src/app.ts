@@ -62,7 +62,7 @@ function renderSeries(series: Series, data: Rivalry): HTMLElement {
       label,
       el("div", "",
         el("b", "", teamIcon(won), teams[won].name),
-        el("span", "", score ? `${score[won]}–${score[other(won)]}` : "No score yet")));
+        el("span", "", score ? `${score[won]}–${score[other(won)]}` : "N/A")));
   }));
   games.style.setProperty("--count", String(series.games.length || 1));
 

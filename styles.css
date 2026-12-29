@@ -51,9 +51,10 @@ section > h2 { font: 800 1.75rem/1.1 var(--display); margin-bottom: 1rem; }
 .series h3 { font: 800 1.5rem/1.1 var(--display); }
 .series .result { font-weight: 600; margin-top: .35rem; }
 .games { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 4px; }
-.game { padding: .85rem 1rem 1rem; min-height: 8.5rem; display: flex; flex-direction: column; justify-content: space-between; }
+.game { container-type: inline-size; padding: .85rem 1rem 1rem; min-height: 8.5rem; display: flex; flex-direction: column; justify-content: space-between; }
 .game.open { border: 1px dashed var(--muted); color: var(--muted); }
-.game b { display: block; font: 900 clamp(1.4rem, 3.4vw, 2.25rem)/1 var(--display); }
+/* Sized to the tile, so the icon and name always share one line */
+.game b { display: block; white-space: nowrap; font: 900 min(21cqi, 2.25rem)/1.1 var(--display); }
 .game span { display: block; font-size: .875rem; line-height: 1.3; }
 .lineup { grid-column: 2; color: var(--muted); font-size: .9375rem; }
 
@@ -81,6 +82,5 @@ td.behind { color: var(--muted); }
   .series { grid-template-columns: 1fr; gap: 1rem; }
   .lineup { grid-column: 1; }
   .game { padding: .65rem .7rem .75rem; min-height: 7rem; }
-  .game .icon { display: block; margin-bottom: .15em; }
   .cards { grid-template-columns: 1fr 1fr; gap: .75rem; }
 }
