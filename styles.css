@@ -42,6 +42,23 @@ section { padding-top: 3rem; }
 section > h2 { font: 800 1.75rem/1.1 var(--display); margin-bottom: 1rem; }
 .note { color: var(--muted); max-width: 60ch; }
 
+/* Tapping the headline rains the champions' icon */
+.lede button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-wrap: balance; cursor: pointer; }
+.lede button:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+.lede button:hover .badge { transform: rotate(-10deg) scale(1.1); }
+.lede .badge { transition: transform .15s; }
+.storm { position: fixed; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; }
+.piece { position: absolute; top: 0; fill: currentColor; }
+.glen-storm { color: var(--glen); }
+.heritage-storm { color: var(--heritage); }
+
+/* Drought clock */
+.drought { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 3rem; padding: 1.25rem 1.5rem 1.4rem; }
+.drought h2 { font: 800 1.75rem/1.1 var(--display); margin-bottom: .3rem; }
+.clock { display: flex; gap: clamp(.9rem, 3vw, 1.75rem); font-variant-numeric: tabular-nums; }
+.clock b { display: block; font: 900 clamp(2.5rem, 8vw, 4rem)/1 var(--display); }
+.clock span { font-size: .875rem; }
+
 /* Team icons take the text colour. A badge adds the team colour behind it. */
 .icon { width: 1em; height: 1em; margin-right: .3em; vertical-align: -.12em; fill: currentColor; }
 .badge { width: 1.5em; height: 1.5em; padding: .25em; margin-right: .4em; vertical-align: -.4em; }

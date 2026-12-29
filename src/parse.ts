@@ -34,6 +34,13 @@ export function parseRivalry(raw: unknown): ParseResult {
     v === null || v === undefined ? null : text(v, where);
   const count = (v: unknown, where: string): number =>
     isCount(v) ? v : report(`${where} must be a whole number`, 0);
+  const optionalDate = (v: unknown, where: string): string | null => {
+    const date = optionalText(v, where);
+    if (date === null) return null;
+    const time = new Date(`${date}T00:00:00Z`);
+    const real = !Number.isNaN(time.getTime()) && time.toISOString().slice(0, 10) === date;
+    return real ? date : report(`${where} must be a real date like 2026-07-18`, null);
+  };
   const optionalCount = (v: unknown, where: string): number | null =>
     v === null || v === undefined ? null : count(v, where);
   const side = (v: unknown, where: string): Side =>
@@ -132,7 +139,7 @@ export function parseRivalry(raw: unknown): ParseResult {
 
     return {
       id, name, bestOf, roster, games, awards,
-      date: optionalText(o["date"], `${where} date`),
+      date: optionalDate(o["date"], `${where} date`),
       location: optionalText(o["location"], `${where} location`),
     };
   };

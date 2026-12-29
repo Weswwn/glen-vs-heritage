@@ -23,7 +23,8 @@ Then open http://localhost:4173. Run `npm start` again after a change.
 - `src/parse.ts`: checks `rivalry.json` against those types when it loads
 - `src/stats.ts`: works out standings and player records
 - `src/trivia.ts`: works out the trivia, so it updates itself
-- `src/motion.ts`: the scoreboard animation
+- `src/drought.ts`: works out the drought clock
+- `src/motion.ts`: the scoreboard animation and confetti
 - `src/icons.ts`: the team icons
 - `src/hovercard.ts`: the card that pops up over a player's name
 - `src/app.ts`: draws the page
@@ -56,7 +57,7 @@ Replace `"score": null` on a game. `points` is optional and holds each player's 
 
 ## Add a series
 
-Copy an existing entry in `series`, give it a new `id` and `name`, and put it at the end. The list runs oldest to newest, and the current holder and streak depend on that order.
+Copy an existing entry in `series`, give it a new `id` and `name`, and put it at the end. Set `date` to the day it was played, like `"2026-07-18"`, because the drought clock counts from it. The list runs oldest to newest, and the current holder and streak depend on that order.
 
 ## Hand out awards
 

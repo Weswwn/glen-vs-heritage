@@ -38,6 +38,7 @@ export interface Series {
   readonly id: string;
   readonly name: string;
   readonly bestOf: number;
+  /** YYYY-MM-DD */
   readonly date: string | null;
   readonly location: string | null;
   readonly roster: PerSide<readonly string[]>;

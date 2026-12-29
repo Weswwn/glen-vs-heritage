@@ -1,7 +1,8 @@
+import { drought, elapsed, startOfDay } from "./drought.ts";
 import { createHoverCard } from "./hovercard.ts";
 import type { AttachCard } from "./hovercard.ts";
 import { teamIcon } from "./icons.ts";
-import { scoreboardNumber } from "./motion.ts";
+import { rain, reducedMotion, scoreboardNumber } from "./motion.ts";
 import { parseRivalry } from "./parse.ts";
 import { fullName, other, playerRecords, seriesResult, summarize } from "./stats.ts";
 import type { PlayerRecord, Summary } from "./stats.ts";
@@ -46,15 +47,20 @@ function renderCourt(data: Rivalry, sum: Summary): void {
 }
 
 function renderHeadline(data: Rivalry, sum: Summary): HTMLElement {
-  if (!sum.holder) return el("p", "lede", "No series decided yet.");
-  const { name } = data.teams[sum.holder];
+  const { holder } = sum;
+  if (!holder) return el("p", "lede", "No series decided yet.");
+  const { name } = data.teams[holder];
   // Two in a row is "back to back", three is "back to back to back", and so on.
   const claim = sum.streak > 1
     ? `has won ${sum.streak} straight series and are the ${Array<string>(sum.streak).fill("back").join(" to ")} champions`
     : "won the last series and are the reigning champions";
-  return el("p", "lede",
-    teamIcon(sum.holder, `icon badge ${sum.holder}`),
-    `${name} ${claim}.`);
+  const content = [teamIcon(holder, `icon badge ${holder}`), `${name} ${claim}.`];
+  if (reducedMotion()) return el("p", "lede", ...content);
+  const button = el("button", "", ...content);
+  button.type = "button";
+  button.title = "Celebrate";
+  button.addEventListener("click", () => { rain(holder); });
+  return el("p", "lede", button);
 }
 
 function renderLineup(
@@ -95,7 +101,8 @@ function renderSeries(
 
   const lineups = SIDES.filter((side) => series.roster[side].length > 0)
     .map((side) => renderLineup(side, series, data, records, attachCard));
-  const where = [series.date, series.location].filter((x) => x !== null).join(", ");
+  const day = series.date === null ? null : startOfDay(series.date).toLocaleDateString("en-CA", { dateStyle: "long" });
+  const where = [day, series.location].filter((x) => x !== null).join(", ");
 
   return el("article", "series",
     el("div", "",
@@ -104,6 +111,44 @@ function renderSeries(
       where ? el("p", "note", where) : null),
     games,
     lineups.length > 0 ? el("div", "lineup", ...lineups) : null);
+}
+
+function renderDrought(data: Rivalry): HTMLElement | null {
+  const dry = drought(data);
+  if (!dry) return null;
+  const { name } = data.teams[dry.side];
+  const story = dry.lastWin === null
+    ? `${name} has never won a series. ${plural(dry.lost, "attempt")} so far.`
+    : `${name} last won in ${dry.lastWin}, and has lost ${dry.lost} series since.`;
+
+  const unit = (label: string) => {
+    const value = el("b", "", "0");
+    return { value, node: el("div", "", value, el("span", "", label)) };
+  };
+  let clock: HTMLElement;
+  if (dry.since === null) {
+    const lost = unit("series lost in a row");
+    lost.value.textContent = String(dry.lost);
+    clock = el("div", "clock", lost.node);
+  } else {
+    const start = startOfDay(dry.since);
+    const units = { days: unit("days"), hours: unit("hours"), minutes: unit("minutes"), seconds: unit("seconds") };
+    const tick = () => {
+      const now = elapsed(start, new Date());
+      units.days.value.textContent = String(now.days);
+      units.hours.value.textContent = String(now.hours).padStart(2, "0");
+      units.minutes.value.textContent = String(now.minutes).padStart(2, "0");
+      units.seconds.value.textContent = String(now.seconds).padStart(2, "0");
+    };
+    tick();
+    setInterval(tick, 1000);
+    clock = el("div", "clock", ...Object.values(units).map((u) => u.node));
+    clock.setAttribute("role", "timer");
+  }
+  return el("section", "",
+    el("div", `drought ${dry.side}`,
+      el("div", "", el("h2", "", teamIcon(dry.side), `${name} drought clock`), el("p", "", story)),
+      clock));
 }
 
 function renderNumbers(data: Rivalry, sum: Summary): HTMLElement {
@@ -247,6 +292,7 @@ async function start(): Promise<void> {
     renderCourt(data, sum);
     const sections = [
       renderHeadline(data, sum),
+      renderDrought(data),
       el("section", "", el("h2", "", "Every series"),
         ...[...data.series].reverse().map((s) => renderSeries(s, data, records, attachCard))),
       renderAwards(data, records),

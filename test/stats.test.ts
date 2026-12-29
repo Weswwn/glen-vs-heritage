@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { drought, elapsed } from "../src/drought.ts";
 import { parseRivalry } from "../src/parse.ts";
 import { playerRecords, seriesResult, summarize } from "../src/stats.ts";
 import { trivia } from "../src/trivia.ts";
@@ -114,4 +115,26 @@ test("awards must go to someone who played", () => {
   const withAward = (player: string) => raw({ ...series("one", heritageFirst), awards: [{ title: "LVP", player }] });
   assert.deepEqual(playerRecords(parsed(withAward("b")))[1]?.awards, [{ title: "LVP", series: "one" }]);
   assert.match(problems(withAward("zed")), /"zed" is not on the roster/);
+});
+
+test("the drought starts at the first series, or at the last one won", () => {
+  const glenFirst: readonly RawGame[] = [{ winner: "glen" }, { winner: "glen" }];
+  const sweep: readonly RawGame[] = [{ winner: "heritage" }, { winner: "heritage" }];
+  const one = { ...series("one", glenFirst), date: "2026-01-01" };
+  const two = { ...series("two", glenFirst), date: "2026-06-01" };
+  const upset = { ...series("three", sweep), date: "2026-09-01" };
+  assert.deepEqual(drought(parsed(raw(one, two))), { side: "heritage", lastWin: null, lost: 2, since: "2026-01-01" });
+  assert.deepEqual(drought(parsed(raw(one, two, upset))), { side: "glen", lastWin: "two", lost: 1, since: "2026-06-01" });
+  assert.equal(drought(parsed(raw())), null);
+});
+
+test("elapsed time splits into clock units", () => {
+  const from = new Date("2026-01-01T00:00:00Z");
+  assert.deepEqual(elapsed(from, new Date("2026-01-03T04:05:06Z")), { days: 2, hours: 4, minutes: 5, seconds: 6 });
+  assert.equal(elapsed(from, new Date("2025-01-01T00:00:00Z")).days, 0);
+});
+
+test("dates must be real days", () => {
+  assert.match(problems(raw({ ...series("one", heritageFirst), date: "2026-02-31" })), /must be a real date/);
+  assert.match(problems(raw({ ...series("one", heritageFirst), date: "July 18" })), /must be a real date/);
 });
