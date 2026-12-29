@@ -71,7 +71,7 @@ Add an `awards` list to a series. `note` is optional. Awards also show in the pl
 
 ## Change team colours
 
-Edit the four team colours at the top of `styles.css`. Heritage's blue is a placeholder.
+Edit the four team colours at the top of `styles.css`.
 
 ## Ideas for later
 
