@@ -37,9 +37,10 @@ export function parseRivalry(raw: unknown): ParseResult {
   const optionalDate = (v: unknown, where: string): string | null => {
     const date = optionalText(v, where);
     if (date === null) return null;
-    const time = new Date(`${date}T00:00:00Z`);
-    const real = !Number.isNaN(time.getTime()) && time.toISOString().slice(0, 10) === date;
-    return real ? date : report(`${where} must be a real date like 2026-07-18`, null);
+    const day = /^\d{4}-\d{2}$/.test(date) ? `${date}-01` : date;
+    const time = new Date(`${day}T00:00:00Z`);
+    const real = !Number.isNaN(time.getTime()) && time.toISOString().slice(0, 10) === day;
+    return real ? date : report(`${where} must be a real date like 2026-07-18, or a month like 2026-07`, null);
   };
   const optionalCount = (v: unknown, where: string): number | null =>
     v === null || v === undefined ? null : count(v, where);

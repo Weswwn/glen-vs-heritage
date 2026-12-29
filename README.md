@@ -57,7 +57,7 @@ Replace `"score": null` on a game. `points` is optional and holds each player's 
 
 ## Add a series
 
-Copy an existing entry in `series`, give it a new `id` and `name`, and put it at the end. Set `date` to the day it was played, like `"2026-07-18"`, because the drought clock counts from it. The list runs oldest to newest, and the current holder and streak depend on that order.
+Copy an existing entry in `series`, give it a new `id` and `name`, and put it at the end. Set `date` to the day it was played, like `"2026-07-18"`, because the drought clock counts from it. If you only know the month, use `"2026-07"` and the clock will say it is approximate. The list runs oldest to newest, and the current holder and streak depend on that order.
 
 ## Hand out awards
 

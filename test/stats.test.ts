@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { drought, elapsed } from "../src/drought.ts";
+import { drought, elapsed, when } from "../src/drought.ts";
 import { parseRivalry } from "../src/parse.ts";
 import { playerRecords, seriesResult, summarize } from "../src/stats.ts";
 import { trivia } from "../src/trivia.ts";
@@ -132,6 +132,13 @@ test("elapsed time splits into clock units", () => {
   const from = new Date("2026-01-01T00:00:00Z");
   assert.deepEqual(elapsed(from, new Date("2026-01-03T04:05:06Z")), { days: 2, hours: 4, minutes: 5, seconds: 6 });
   assert.equal(elapsed(from, new Date("2025-01-01T00:00:00Z")).days, 0);
+});
+
+test("a rough month counts from its middle", () => {
+  assert.equal(parsed(raw({ ...series("one", heritageFirst), date: "2026-07" })).series[0]?.date, "2026-07");
+  assert.match(problems(raw({ ...series("one", heritageFirst), date: "2026-13" })), /must be a real date/);
+  assert.deepEqual(when("2026-07"), { start: new Date(2026, 6, 15), exact: false });
+  assert.deepEqual(when("2026-07-18"), { start: new Date(2026, 6, 18), exact: true });
 });
 
 test("dates must be real days", () => {

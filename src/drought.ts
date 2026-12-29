@@ -8,7 +8,7 @@ export interface Drought {
   readonly lastWin: string | null;
   /** Series lost since then. */
   readonly lost: number;
-  /** When the clock starts (YYYY-MM-DD), or null if that series has no date. */
+  /** When the clock starts, as written in the data, or null if that series has no date. */
   readonly since: string | null;
 }
 
@@ -38,8 +38,16 @@ export function drought(data: Rivalry): Drought | null {
   };
 }
 
-/** Midnight at the start of a YYYY-MM-DD day, in the visitor's time zone. */
-export const startOfDay = (date: string): Date => new Date(`${date}T00:00:00`);
+export interface When {
+  /** Midnight in the visitor's time zone. A rough month counts from its middle. */
+  readonly start: Date;
+  readonly exact: boolean;
+}
+
+export function when(date: string): When {
+  const exact = date.length > "YYYY-MM".length;
+  return { start: new Date(`${exact ? date : `${date}-15`}T00:00:00`), exact };
+}
 
 export function elapsed(from: Date, to: Date): Elapsed {
   const total = Math.max(0, Math.floor((to.getTime() - from.getTime()) / 1000));

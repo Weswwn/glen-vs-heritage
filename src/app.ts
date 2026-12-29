@@ -1,4 +1,4 @@
-import { drought, elapsed, startOfDay } from "./drought.ts";
+import { drought, elapsed, when } from "./drought.ts";
 import { createHoverCard } from "./hovercard.ts";
 import type { AttachCard } from "./hovercard.ts";
 import { teamIcon } from "./icons.ts";
@@ -63,6 +63,13 @@ function renderHeadline(data: Rivalry, sum: Summary): HTMLElement {
   return el("p", "lede", button);
 }
 
+function dateLabel(date: string): string {
+  const { start, exact } = when(date);
+  return exact
+    ? start.toLocaleDateString("en-CA", { dateStyle: "long" })
+    : `Around ${start.toLocaleDateString("en-CA", { month: "long", year: "numeric" })}`;
+}
+
 function renderLineup(
   side: Side, series: Series, data: Rivalry, records: readonly PlayerRecord[], attachCard: AttachCard,
 ): HTMLElement {
@@ -101,8 +108,7 @@ function renderSeries(
 
   const lineups = SIDES.filter((side) => series.roster[side].length > 0)
     .map((side) => renderLineup(side, series, data, records, attachCard));
-  const day = series.date === null ? null : startOfDay(series.date).toLocaleDateString("en-CA", { dateStyle: "long" });
-  const where = [day, series.location].filter((x) => x !== null).join(", ");
+  const where = [series.date === null ? null : dateLabel(series.date), series.location].filter((x) => x !== null).join(", ");
 
   return el("article", "series",
     el("div", "",
@@ -126,15 +132,19 @@ function renderDrought(data: Rivalry): HTMLElement | null {
     return { value, node: el("div", "", value, el("span", "", label)) };
   };
   let clock: HTMLElement;
-  if (dry.since === null) {
+  const since = dry.since === null ? null : when(dry.since);
+  if (since === null) {
     const lost = unit("series lost in a row");
     lost.value.textContent = String(dry.lost);
     clock = el("div", "clock", lost.node);
+  } else if (!since.exact) {
+    const days = unit("days, give or take");
+    days.value.textContent = String(elapsed(since.start, new Date()).days);
+    clock = el("div", "clock", days.node);
   } else {
-    const start = startOfDay(dry.since);
     const units = { days: unit("days"), hours: unit("hours"), minutes: unit("minutes"), seconds: unit("seconds") };
     const tick = () => {
-      const now = elapsed(start, new Date());
+      const now = elapsed(since.start, new Date());
       units.days.value.textContent = String(now.days);
       units.hours.value.textContent = String(now.hours).padStart(2, "0");
       units.minutes.value.textContent = String(now.minutes).padStart(2, "0");

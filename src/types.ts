@@ -38,7 +38,7 @@ export interface Series {
   readonly id: string;
   readonly name: string;
   readonly bestOf: number;
-  /** YYYY-MM-DD */
+  /** YYYY-MM-DD, or YYYY-MM when only the rough month is known. */
   readonly date: string | null;
   readonly location: string | null;
   readonly roster: PerSide<readonly string[]>;
