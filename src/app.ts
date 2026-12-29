@@ -1,4 +1,5 @@
 import { playArenaIntro } from "./arena.ts";
+import { createComments } from "./comments.ts";
 import { el, renderPortrait } from "./dom.ts";
 import { drought, elapsed, when } from "./drought.ts";
 import { createHoverCard } from "./hovercard.ts";
@@ -98,7 +99,7 @@ function renderLineup(
 }
 
 function renderSeries(
-  series: Series, data: Rivalry, records: readonly PlayerRecord[], attachCard: AttachCard,
+  series: Series, data: Rivalry, records: readonly PlayerRecord[], attachCard: AttachCard, talk: HTMLElement,
 ): HTMLElement {
   const { wins, winner } = seriesResult(series);
   const { teams } = data;
@@ -127,7 +128,8 @@ function renderSeries(
       el("p", "result", winner ? teamIcon(winner, `icon badge ${winner}`) : null, result),
       where ? el("p", "note", where) : null),
     games,
-    el("div", "lineup", ...lineups, renderInjured(series, records, attachCard)));
+    el("div", "lineup", ...lineups, renderInjured(series, records, attachCard)),
+    talk);
 }
 
 function renderDrought(data: Rivalry): HTMLElement | null {
@@ -296,12 +298,13 @@ async function start(): Promise<void> {
     const sum = summarize(data);
     const records = playerRecords(data).sort(byRecord);
     const attachCard = createHoverCard();
+    const renderComments = createComments(records);
     renderCourt(data, sum, records);
     const sections = [
       renderHeadline(data, sum),
       renderDrought(data),
       el("section", "", el("h2", "", "Every series"),
-        ...[...data.series].reverse().map((s) => renderSeries(s, data, records, attachCard))),
+        ...[...data.series].reverse().map((s, i) => renderSeries(s, data, records, attachCard, renderComments(s, i === 0)))),
       renderAwards(data, records),
       renderNumbers(data, sum),
       renderTrivia(data),
