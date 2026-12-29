@@ -56,7 +56,19 @@ section > h2 { font: 800 1.75rem/1.1 var(--display); margin-bottom: 1rem; }
 /* Sized to the tile, so the icon and name always share one line */
 .game b { display: block; white-space: nowrap; font: 900 min(21cqi, 2.25rem)/1.1 var(--display); }
 .game span { display: block; font-size: .875rem; line-height: 1.3; }
-.lineup { grid-column: 2; color: var(--muted); font-size: .9375rem; }
+
+/* Lineups: a solid team label, then names tinted in that team's colour */
+.lineup { grid-column: 2; display: grid; gap: .5rem; font-size: .9375rem; }
+.side { display: flex; gap: .5rem; align-items: flex-start; }
+.team { flex: none; width: 6.5rem; padding: .3rem .6rem; font-weight: 600; }
+.side ul { display: flex; flex-wrap: wrap; gap: .35rem; }
+.glen-side { --tint: color-mix(in srgb, var(--glen) 26%, white); --edge: var(--glen); --on: var(--glen-ink); }
+.heritage-side { --tint: color-mix(in srgb, var(--heritage) 13%, white); --edge: var(--heritage); --on: var(--heritage); }
+.name { padding: .3rem .6rem; border: 0; background: var(--tint); color: var(--on); font: inherit; cursor: pointer; }
+.name:hover, .name:focus-visible, .name[aria-describedby] { box-shadow: inset 0 -3px var(--edge); }
+.name:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.hover-card { position: fixed; inset: auto; width: 11rem; margin: 0; padding: 0; border: 0; overflow: visible; pointer-events: none; box-shadow: 0 8px 28px rgb(0 0 0 / .3); }
 
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: .7rem 0; border-top: 1px solid var(--rule); text-align: left; font-weight: 400; }

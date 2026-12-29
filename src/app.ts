@@ -1,3 +1,5 @@
+import { createHoverCard } from "./hovercard.ts";
+import type { AttachCard } from "./hovercard.ts";
 import { teamIcon } from "./icons.ts";
 import { parseRivalry } from "./parse.ts";
 import { fullName, other, playerRecords, seriesResult, summarize } from "./stats.ts";
@@ -48,7 +50,25 @@ function renderHeadline(data: Rivalry, sum: Summary): HTMLElement {
     `${name} ${run} and holds the bragging rights.`);
 }
 
-function renderSeries(series: Series, data: Rivalry): HTMLElement {
+function renderLineup(
+  side: Side, series: Series, data: Rivalry, records: readonly PlayerRecord[], attachCard: AttachCard,
+): HTMLElement {
+  const names = series.roster[side].flatMap((id) => {
+    const player = records.find((p) => p.id === id);
+    if (!player) return [];
+    const name = el("button", "name", fullName(player));
+    name.type = "button";
+    attachCard(name, () => renderCard(player, "div"));
+    return [el("li", "", name)];
+  });
+  return el("div", `side ${side}-side`,
+    el("p", `team ${side}`, teamIcon(side), data.teams[side].name),
+    el("ul", "", ...names));
+}
+
+function renderSeries(
+  series: Series, data: Rivalry, records: readonly PlayerRecord[], attachCard: AttachCard,
+): HTMLElement {
   const { wins, winner } = seriesResult(series);
   const { teams } = data;
   const result = winner
@@ -66,10 +86,8 @@ function renderSeries(series: Series, data: Rivalry): HTMLElement {
   }));
   games.style.setProperty("--count", String(series.games.length || 1));
 
-  const names = new Map(data.players.map((p) => [p.id, fullName(p)]));
   const lineups = SIDES.filter((side) => series.roster[side].length > 0)
-    .map((side) => el("p", "",
-      `${teams[side].name}: ${series.roster[side].map((id) => names.get(id) ?? id).join(", ")}`));
+    .map((side) => renderLineup(side, series, data, records, attachCard));
   const where = [series.date, series.location].filter((x) => x !== null).join(", ");
 
   return el("article", "series",
@@ -119,8 +137,8 @@ function renderPortrait(p: PlayerRecord): HTMLElement {
   return img;
 }
 
-function renderCard(p: PlayerRecord): HTMLElement {
-  return el("li", `card ${p.team}`,
+function renderCard(p: PlayerRecord, tag: "li" | "div"): HTMLElement {
+  return el(tag, `card ${p.team}`,
     renderPortrait(p),
     el("div", "plate",
       el("h4", "", el("span", "first", p.firstName), " ", el("span", "last", p.lastName)),
@@ -129,13 +147,12 @@ function renderCard(p: PlayerRecord): HTMLElement {
       ...p.played.map((name) => el("p", "", name))));
 }
 
-function renderRoster(data: Rivalry): HTMLElement {
-  const records = playerRecords(data).sort(byRecord);
+function renderRoster(data: Rivalry, records: readonly PlayerRecord[]): HTMLElement {
   const group = (side: Side) => {
     const players = records.filter((p) => p.team === side);
     return el("div", "squad",
       el("h3", "", data.teams[side].name),
-      players.length > 0 ? el("ul", "cards", ...players.map(renderCard)) : el("p", "note", "No players added yet."));
+      players.length > 0 ? el("ul", "cards", ...players.map((p) => renderCard(p, "li"))) : el("p", "note", "No players added yet."));
   };
   const section = el("section", "", el("h2", "", "The roster"), ...SIDES.map(group));
   section.id = "roster";
@@ -156,13 +173,15 @@ async function start(): Promise<void> {
   try {
     const data = await load();
     const sum = summarize(data);
+    const records = playerRecords(data).sort(byRecord);
+    const attachCard = createHoverCard();
     renderCourt(data, sum);
     main.replaceChildren(
       renderHeadline(data, sum),
       el("section", "", el("h2", "", "Every series"),
-        ...[...data.series].reverse().map((s) => renderSeries(s, data))),
+        ...[...data.series].reverse().map((s) => renderSeries(s, data, records, attachCard))),
       renderNumbers(data, sum),
-      renderRoster(data));
+      renderRoster(data, records));
   } catch (err: unknown) {
     console.error(err);
     main.replaceChildren(el("p", "note", "The record could not be loaded. Check data/rivalry.json for a typing mistake, then reload."));
