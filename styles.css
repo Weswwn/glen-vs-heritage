@@ -48,8 +48,8 @@ section > h2 { font: 800 1.75rem/1.1 var(--display); margin-bottom: 1rem; }
 .lede .badge { width: 1.1em; height: 1.1em; padding: .15em; margin-right: .3em; vertical-align: -.2em; }
 
 /* Series: each game is filled with the winner's colour, so the run reads at a glance */
-.series { display: grid; grid-template-columns: 13rem 1fr; gap: 1.5rem; padding: 1.5rem 0; border-top: 1px solid var(--rule); }
-.series h3 { font: 800 1.5rem/1.1 var(--display); }
+.series, .season { display: grid; grid-template-columns: 13rem 1fr; gap: 1.5rem; padding: 1.5rem 0; border-top: 1px solid var(--rule); }
+.series h3, .season h3 { font: 800 1.5rem/1.1 var(--display); }
 .series .result { font-weight: 600; margin-top: .35rem; }
 .games { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 4px; }
 .game { container-type: inline-size; padding: .85rem 1rem 1rem; min-height: 8.5rem; display: flex; flex-direction: column; justify-content: space-between; }
@@ -92,27 +92,25 @@ td.behind { color: var(--muted); }
 .plate .number { position: absolute; top: .7rem; right: .85rem; font: 800 1.25rem/1 var(--display); }
 .plate .record { font-weight: 600; font-size: .9375rem; }
 
-/* Flipping: both faces share one grid cell, so they are always the same size */
+/* Tapping a player fades their photo into stats. Both share one grid cell. */
 .hint { margin: -.5rem 0 1.25rem; }
-.slot { position: relative; display: grid; perspective: 60rem; }
-.flipper { display: grid; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, .1, .2, 1); }
-.flipped .flipper { transform: rotateY(180deg); }
-.flipper > .card { grid-area: 1 / 1; backface-visibility: hidden; }
-.flip { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
-.flip:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.back { transform: rotateY(180deg); padding: .9rem .85rem; font-size: .8125rem; line-height: 1.35; }
-.back-name { font: 800 1.35rem/1.05 var(--display); margin-bottom: .6rem; }
-.back dl > div, .back li { display: flex; justify-content: space-between; gap: .5rem; padding: .3rem 0; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
-.back dd, .back b { font-weight: 600; }
-.back li b { white-space: nowrap; }
-.honours { margin-top: auto; padding-top: .6rem; }
-.honours b { display: block; }
-.honours p + p { margin-top: .4rem; }
+.slot { position: relative; display: grid; }
+.face { display: grid; }
+.face > * { grid-area: 1 / 1; }
+.face .portrait { height: 100%; }
+.stats { padding: .5rem .6rem .6rem; background: linear-gradient(var(--tint), var(--tint)) white; color: var(--ink); font-size: .75rem; line-height: 1.3; opacity: 0; transition: opacity .2s; }
+.showing-stats .stats { opacity: 1; }
+.stats dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .3rem; padding: .28rem 0; }
+.stats dl > div + div { border-top: 1px solid var(--edge); }
+.stats dd, .stats b { font-weight: 600; }
+.stats p { margin-top: .4rem; }
+.stats b { display: block; }
+.toggle { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.toggle:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 .awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.5rem; }
 .award { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; align-items: start; }
-.award h3 { font: 800 1.5rem/1.05 var(--display); margin: .1rem 0 .35rem; }
-.award-series { font-size: .875rem; color: var(--muted); }
+.award h4 { font: 800 1.5rem/1.05 var(--display); margin: 0 0 .35rem; }
 .award-winner { font-weight: 600; }
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 0 2.5rem; }
@@ -120,11 +118,11 @@ td.behind { color: var(--muted); }
 .facts .badge { flex: none; width: 1.75rem; height: 1.75rem; margin: 0; }
 .both { background: linear-gradient(90deg, var(--glen) 50%, var(--heritage) 50%); }
 
-@media (prefers-reduced-motion: reduce) { .flipper { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .stats { transition: none; } }
 
 @media (max-width: 40rem) {
   .court { min-height: 0; }
-  .series { grid-template-columns: 1fr; gap: 1rem; }
+  .series, .season { grid-template-columns: 1fr; gap: 1rem; }
   .lineup { grid-column: 1; }
   .game { padding: .65rem .7rem .75rem; min-height: 7rem; }
   .facts { grid-template-columns: 1fr; }

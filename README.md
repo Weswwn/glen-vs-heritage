@@ -60,7 +60,7 @@ Copy an existing entry in `series`, give it a new `id` and `name`, and put it at
 
 ## Hand out awards
 
-Add an `awards` list to a series. `note` is optional. Awards also show on the back of the player's card.
+Add an `awards` list to a series. `note` is optional. Awards also show in the player's stats.
 
 ```json
 "awards": [

@@ -144,9 +144,9 @@ function renderPortrait(p: PlayerRecord): HTMLElement {
   return img;
 }
 
-function renderCard(p: PlayerRecord): HTMLElement {
+function renderCard(p: PlayerRecord, top: HTMLElement = renderPortrait(p)): HTMLElement {
   return el("div", `card ${p.team}`,
-    renderPortrait(p),
+    top,
     el("div", "plate",
       el("h4", "", el("span", "first", p.firstName), " ", el("span", "last", p.lastName)),
       p.nickname === null ? null : el("p", "nickname", `“${p.nickname}”`),
@@ -156,56 +156,52 @@ function renderCard(p: PlayerRecord): HTMLElement {
       ...p.history.map((h) => el("p", "", h.name))));
 }
 
-function renderCardBack(p: PlayerRecord): HTMLElement {
+function renderStats(p: PlayerRecord): HTMLElement {
   const played = p.gamesWon + p.gamesLost;
   const stat = (label: string, value: string) => el("div", "", el("dt", "", label), el("dd", "", value));
-  return el("div", `card back ${p.team}`,
-    el("p", "back-name", fullName(p)),
+  const outcome = { won: "Won", lost: "Lost", "in progress": "Playing" } as const;
+  return el("div", `stats ${p.team}-side`,
     el("dl", "",
-      stat("Series", `${p.seriesWon}–${p.seriesLost}`),
       stat("Games", `${p.gamesWon}–${p.gamesLost}`),
       stat("Games won", played > 0 ? `${Math.round((p.gamesWon / played) * 100)}%` : "N/A"),
-      p.scoredGames > 0 ? stat("Points a game", (p.points / p.scoredGames).toFixed(1)) : null),
-    el("ul", "", ...p.history.map((h) =>
-      el("li", "", h.name, el("b", "", h.result === "in progress" ? "In progress" : `${h.result === "won" ? "Won" : "Lost"} ${h.won}–${h.lost}`)))),
-    p.awards.length > 0
-      ? el("div", "honours", ...p.awards.map((a) => el("p", "", el("b", "", a.title), a.series)))
-      : null);
+      p.scoredGames > 0 ? stat("Points a game", (p.points / p.scoredGames).toFixed(1)) : null,
+      ...p.history.map((h) => stat(h.name, `${outcome[h.result]} ${h.won}–${h.lost}`))),
+    ...p.awards.map((a) => el("p", "", el("b", "", a.title), a.series)));
 }
 
-// The button covers the card, so the text underneath stays readable to screen readers.
-function renderFlipCard(p: PlayerRecord): HTMLElement {
-  const front = renderCard(p);
-  const back = renderCardBack(p);
-  back.inert = true;
-  const button = el("button", "flip");
+// Shows the photo, and swaps it for stats when tapped. The button covers the
+// card, so the text underneath stays readable to screen readers.
+function renderPlayer(p: PlayerRecord): HTMLElement {
+  const stats = renderStats(p);
+  stats.inert = true;
+  const button = el("button", "toggle");
   button.type = "button";
-  button.setAttribute("aria-label", `Flip ${fullName(p)}’s card`);
+  button.setAttribute("aria-label", `Stats for ${fullName(p)}`);
   button.setAttribute("aria-pressed", "false");
-  const slot = el("li", "slot", el("div", "flipper", front, back), button);
+  const slot = el("li", "slot", renderCard(p, el("div", "face", renderPortrait(p), stats)), button);
   button.addEventListener("click", () => {
-    const flipped = slot.classList.toggle("flipped");
-    front.inert = flipped;
-    back.inert = !flipped;
-    button.setAttribute("aria-pressed", String(flipped));
+    const showing = slot.classList.toggle("showing-stats");
+    stats.inert = !showing;
+    button.setAttribute("aria-pressed", String(showing));
   });
   return slot;
 }
 
 function renderAwards(data: Rivalry, records: readonly PlayerRecord[]): HTMLElement | null {
-  const awards = [...data.series].reverse().flatMap((s) => s.awards.flatMap((a) => {
-    const player = records.find((p) => p.id === a.player);
-    if (!player) return [];
-    return [el("li", "award",
-      renderPortrait(player),
-      el("div", "",
-        el("p", "award-series", s.name),
-        el("h3", "", a.title),
-        el("p", "award-winner", fullName(player)),
-        a.note === null ? null : el("p", "note", a.note)))];
-  }));
-  if (awards.length === 0) return null;
-  return el("section", "", el("h2", "", "Awards"), el("ul", "awards", ...awards));
+  const seasons = [...data.series].reverse().flatMap((s) => {
+    const awards = s.awards.flatMap((a) => {
+      const player = records.find((p) => p.id === a.player);
+      if (!player) return [];
+      return [el("li", "award",
+        renderPortrait(player),
+        el("div", "",
+          el("h4", "", a.title),
+          el("p", "award-winner", fullName(player)),
+          a.note === null ? null : el("p", "note", a.note)))];
+    });
+    return awards.length > 0 ? [el("div", "season", el("h3", "", s.name), el("ul", "awards", ...awards))] : [];
+  });
+  return seasons.length > 0 ? el("section", "", el("h2", "", "Awards"), ...seasons) : null;
 }
 
 function renderTrivia(data: Rivalry): HTMLElement | null {
@@ -224,10 +220,10 @@ function renderRoster(data: Rivalry, records: readonly PlayerRecord[]): HTMLElem
     const players = records.filter((p) => p.team === side);
     return el("div", "squad",
       el("h3", "", data.teams[side].name),
-      players.length > 0 ? el("ul", "cards", ...players.map((p) => renderFlipCard(p))) : el("p", "note", "No players added yet."));
+      players.length > 0 ? el("ul", "cards", ...players.map((p) => renderPlayer(p))) : el("p", "note", "No players added yet."));
   };
   const section = el("section", "", el("h2", "", "The roster"),
-    el("p", "note hint", "Tap a card to flip it."), ...SIDES.map(group));
+    el("p", "note hint", "Tap a player to see their stats."), ...SIDES.map(group));
   section.id = "roster";
   return section;
 }
