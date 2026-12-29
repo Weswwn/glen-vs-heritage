@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { parseComments, supabaseStore } from "../src/comment-store.ts";
 import { drought, elapsed, when } from "../src/drought.ts";
 import { parseRivalry } from "../src/parse.ts";
 import { playerRecords, seriesResult, summarize } from "../src/stats.ts";
@@ -152,4 +153,32 @@ test("injuries show on the player without counting as a series played", () => {
   assert.deepEqual(a?.injuries, ["one"]);
   assert.deepEqual([a.seriesWon, a.seriesLost, a.history.length], [0, 0, 0]);
   assert.match(problems(raw({ ...series("one", heritageFirst), injured: [{ player: "zed" }] })), /"zed" is not in the players list/);
+});
+
+test("comments from the database are checked, and bad rows are dropped", () => {
+  const good = { side: "glen", body: "Scoreboard.", created_at: "2026-12-29T08:00:00Z" };
+  assert.deepEqual(
+    parseComments([good, { ...good, side: "referee" }, { ...good, body: 5 }, { ...good, created_at: "soon" }, null]),
+    [{ side: "glen", text: "Scoreboard.", at: Date.parse(good.created_at) }]);
+  assert.deepEqual(parseComments({ message: "nope" }), []);
+});
+
+test("the Supabase store sends the right requests", async (t) => {
+  const calls: { url: string; init: RequestInit | undefined }[] = [];
+  const replies: unknown[] = [
+    [{ side: "heritage", body: "second", created_at: "2026-12-29T09:00:00Z" }, { side: "glen", body: "first", created_at: "2026-12-29T08:00:00Z" }],
+    "wrong_password", "surprise"];
+  t.mock.method(globalThis, "fetch", (url: string, init?: RequestInit) => {
+    calls.push({ url, init });
+    return Promise.resolve(Response.json(replies.shift()));
+  });
+  const store = supabaseStore({ url: "https://example.test", publishableKey: "sb_publishable_example" });
+  assert.deepEqual((await store.list("2026-winter")).map((c) => c.text), ["first", "second"]);
+  assert.equal(await store.add("2026-winter", { side: "glen", text: "hi" }, "pw"), "wrong_password");
+  await assert.rejects(store.add("2026-winter", { side: "glen", text: "hi" }, "pw"));
+  assert.match(calls[0]?.url ?? "", /comments\?select=side%2Cbody%2Ccreated_at&series=eq\.2026-winter&order=id\.desc/);
+  assert.equal(calls[1]?.url, "https://example.test/rest/v1/rpc/post_comment");
+  assert.equal(calls[1].init?.body, JSON.stringify({ password: "pw", series: "2026-winter", side: "glen", body: "hi" }));
+  assert.equal(new Headers(calls[1].init.headers).get("apikey"), "sb_publishable_example");
+  assert.equal(new Headers(calls[1].init.headers).has("authorization"), false);
 });

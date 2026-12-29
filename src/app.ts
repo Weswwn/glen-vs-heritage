@@ -1,5 +1,7 @@
 import { playArenaIntro } from "./arena.ts";
+import { browserStore, supabaseStore } from "./comment-store.ts";
 import { createComments } from "./comments.ts";
+import { supabase } from "./config.ts";
 import { el, renderPortrait } from "./dom.ts";
 import { drought, elapsed, when } from "./drought.ts";
 import { createHoverCard } from "./hovercard.ts";
@@ -298,7 +300,7 @@ async function start(): Promise<void> {
     const sum = summarize(data);
     const records = playerRecords(data).sort(byRecord);
     const attachCard = createHoverCard();
-    const renderComments = createComments(records);
+    const renderComments = createComments(data.teams, supabase ? supabaseStore(supabase) : browserStore(localStorage));
     renderCourt(data, sum, records);
     const sections = [
       renderHeadline(data, sum),

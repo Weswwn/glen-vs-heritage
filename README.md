@@ -28,6 +28,9 @@ Then open http://localhost:4173. Run `npm start` again after a change.
 - `src/motion.ts`: the scoreboard animation and confetti
 - `src/icons.ts`: the team icons
 - `src/hovercard.ts`: the card that pops up over a player's name
+- `src/comments.ts`: the trash talk under each series
+- `src/comment-store.ts`: loads and saves comments
+- `src/config.ts`: which Supabase project comments are saved in
 - `src/dom.ts`: small helpers for building the page
 - `src/app.ts`: draws the page
 
@@ -78,6 +81,18 @@ Add an `awards` list to a series. `note` is optional. Awards also show in the pl
   { "title": "Least Valuable Player", "player": "sam", "note": "Air-balled a layup." }
 ]
 ```
+
+## Set up comments
+
+Comments are anonymous. Posting needs a group password, which the database checks.
+
+1. In a Supabase project, open the SQL Editor, paste in all of `supabase/comments.sql` and run it.
+2. Run `select private.set_group_password('...');` with your own password. Run it again any time to change it.
+3. Put the Project URL and Publishable key in `src/config.ts`. Both are safe to be public. Never use a secret key.
+
+To delete a comment, open the `comments` table in the Supabase Table Editor and delete its row.
+
+Free Supabase projects pause after about a week with little activity. Resume one from the Supabase dashboard.
 
 ## Change team colours
 
