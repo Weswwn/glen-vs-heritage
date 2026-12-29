@@ -27,6 +27,10 @@
         "glen": ["wesley-wen", "jeff-hsu", "nick-sung", "logan-wong"],
         "heritage": ["damien-yeo", "jason-soon", "andrew-park", "brian-diep"]
       },
+      "awards": [
+        { "title": "Least Valuable Player", "player": "andrew-park" },
+        { "title": "Left It All on the Court", "player": "jason-soon", "note": "Threw up mid-game." }
+      ],
       "games": [
         { "winner": "heritage", "score": null },
         { "winner": "glen", "score": null },
@@ -43,6 +47,9 @@
         "glen": ["wesley-wen", "nick-sung", "logan-wong", "dylan-sadat"],
         "heritage": ["andrew-park", "jay-cheong", "brennan-chow", "brian-diep"]
       },
+      "awards": [
+        { "title": "Least Valuable Player", "player": "brennan-chow" }
+      ],
       "games": [
         { "winner": "heritage", "score": { "glen": 10, "heritage": 11 } },
         { "winner": "glen", "score": { "glen": 11, "heritage": 9 } },

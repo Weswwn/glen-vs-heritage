@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { parseRivalry } from "../src/parse.ts";
 import { playerRecords, seriesResult, summarize } from "../src/stats.ts";
+import { trivia } from "../src/trivia.ts";
 import type { Rivalry, Side } from "../src/types.ts";
 
 interface RawGame {
@@ -86,4 +87,30 @@ test("wrong types are reported, not thrown", () => {
   assert.match(problems(null), /rivalry.json must be an object/);
   assert.match(problems(raw(series("one", [{ score: { glen: "21", heritage: 15 } }]))), /glen must be a whole number/);
   assert.match(problems({ ...raw(), players: [{ id: "a", firstName: "A", lastName: "Z", team: "gleneagle" }] }), /must be "glen" or "heritage"/);
+});
+
+const facts = (input: unknown): string => trivia(parsed(input)).map((f) => f.text).join("\n");
+
+test("trivia is worked out from the results", () => {
+  const scored: readonly RawGame[] = [
+    { score: { glen: 10, heritage: 11 } }, { score: { glen: 11, heritage: 9 } }, { score: { glen: 11, heritage: 7 } },
+  ];
+  const found = facts(raw(series("one", heritageFirst), series("two", scored)));
+  assert.match(found, /H has won Game 1 in both series and still lost both/);
+  assert.match(found, /G has come back from a Game 1 loss to win 2 series/);
+  assert.match(found, /closer than H’s 11–10 win in Game 1 of two/);
+  assert.match(found, /bigger than G’s 11–7 in Game 3 of two/);
+});
+
+test("trivia drops facts that stop being true", () => {
+  const glenSweep: readonly RawGame[] = [{ winner: "glen" }, { winner: "glen" }];
+  const found = facts(raw(series("one", heritageFirst), series("two", glenSweep)));
+  assert.doesNotMatch(found, /Game 1 in both|Nobody has been swept/);
+  assert.equal(facts(raw()), "");
+});
+
+test("awards must go to someone who played", () => {
+  const withAward = (player: string) => raw({ ...series("one", heritageFirst), awards: [{ title: "LVP", player }] });
+  assert.deepEqual(playerRecords(parsed(withAward("b")))[1]?.awards, [{ title: "LVP", series: "one" }]);
+  assert.match(problems(withAward("zed")), /"zed" is not on the roster/);
 });

@@ -27,6 +27,13 @@ export interface Game {
   readonly points: ReadonlyMap<string, number>;
 }
 
+export interface Award {
+  readonly title: string;
+  /** Player id. */
+  readonly player: string;
+  readonly note: string | null;
+}
+
 export interface Series {
   readonly id: string;
   readonly name: string;
@@ -35,6 +42,7 @@ export interface Series {
   readonly location: string | null;
   readonly roster: PerSide<readonly string[]>;
   readonly games: readonly Game[];
+  readonly awards: readonly Award[];
 }
 
 export interface Rivalry {

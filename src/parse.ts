@@ -1,7 +1,7 @@
 // Turns untyped JSON into a Rivalry. TypeScript cannot check a file loaded at
 // runtime, so nothing gets past here unless its shape and values are right.
 import { SIDES } from "./types.ts";
-import type { Game, PerSide, Player, Rivalry, Series, Side, Team } from "./types.ts";
+import type { Award, Game, PerSide, Player, Rivalry, Series, Side, Team } from "./types.ts";
 
 export type ParseResult =
   | { readonly ok: true; readonly data: Rivalry }
@@ -95,6 +95,13 @@ export function parseRivalry(raw: unknown): ParseResult {
     return { winner, score, points };
   };
 
+  const award = (v: unknown, where: string, rostered: ReadonlySet<string>): Award => {
+    const o = object(v, where);
+    const id = text(o["player"], `${where} player`);
+    if (!rostered.has(id)) problems.push(`${where}: "${id}" is not on the roster`);
+    return { title: text(o["title"], `${where} title`), player: id, note: optionalText(o["note"], `${where} note`) };
+  };
+
   const seriesIds = new Set<string>();
   const oneSeries = (v: unknown, i: number): Series => {
     const o = object(v, `Series ${i + 1}`);
@@ -120,8 +127,11 @@ export function parseRivalry(raw: unknown): ParseResult {
       game(g, `${where}, game ${n + 1}`, rostered));
     if (games.length > bestOf) problems.push(`${where}: more games than bestOf allows`);
 
+    const awards = o["awards"] == null ? [] : list(o["awards"], `${where} awards`).map((a, n) =>
+      award(a, `${where}, award ${n + 1}`, rostered));
+
     return {
-      id, name, bestOf, roster, games,
+      id, name, bestOf, roster, games, awards,
       date: optionalText(o["date"], `${where} date`),
       location: optionalText(o["location"], `${where} location`),
     };

@@ -20,11 +20,22 @@ export interface Summary {
   readonly streak: number;
 }
 
+/** How one series went for one player's side. */
+export interface PlayerSeries {
+  readonly name: string;
+  readonly won: number;
+  readonly lost: number;
+  readonly result: "won" | "lost" | "in progress";
+}
+
 export interface PlayerRecord extends Player {
-  /** Names of the series they played in, oldest first. */
-  readonly played: readonly string[];
+  /** Oldest first. */
+  readonly history: readonly PlayerSeries[];
+  readonly awards: readonly { readonly title: string; readonly series: string }[];
   readonly seriesWon: number;
   readonly seriesLost: number;
+  readonly gamesWon: number;
+  readonly gamesLost: number;
   readonly points: number;
   readonly scoredGames: number;
 }
@@ -72,27 +83,28 @@ export function summarize(data: Rivalry): Summary {
   return { series, games, points, scoredGames, byGame, holder, streak };
 }
 
+const sum = (numbers: readonly number[]): number => numbers.reduce((a, b) => a + b, 0);
+
 export function playerRecords(data: Rivalry): PlayerRecord[] {
   return data.players.map((player) => {
-    const played: string[] = [];
-    let seriesWon = 0;
-    let seriesLost = 0;
-    let points = 0;
-    let scoredGames = 0;
-    for (const s of data.series) {
+    const history = data.series.flatMap((s): PlayerSeries[] => {
       const side = SIDES.find((x) => s.roster[x].includes(player.id));
-      if (!side) continue;
-      played.push(s.name);
-      const { winner } = seriesResult(s);
-      if (winner === side) seriesWon += 1;
-      else if (winner) seriesLost += 1;
-      for (const game of s.games) {
-        const pts = game.points.get(player.id);
-        if (pts === undefined) continue;
-        points += pts;
-        scoredGames += 1;
-      }
-    }
-    return { ...player, played, seriesWon, seriesLost, points, scoredGames };
+      if (!side) return [];
+      const { wins, winner } = seriesResult(s);
+      const result = winner === null ? "in progress" : winner === side ? "won" : "lost";
+      return [{ name: s.name, won: wins[side], lost: wins[other(side)], result }];
+    });
+    const points = data.series.flatMap((s) => s.games.flatMap((g) => g.points.get(player.id) ?? []));
+    const awards = data.series.flatMap((s) =>
+      s.awards.filter((a) => a.player === player.id).map((a) => ({ title: a.title, series: s.name })));
+    return {
+      ...player, history, awards,
+      seriesWon: history.filter((h) => h.result === "won").length,
+      seriesLost: history.filter((h) => h.result === "lost").length,
+      gamesWon: sum(history.map((h) => h.won)),
+      gamesLost: sum(history.map((h) => h.lost)),
+      points: sum(points),
+      scoredGames: points.length,
+    };
   });
 }

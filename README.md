@@ -22,6 +22,8 @@ Then open http://localhost:4173. Run `npm start` again after a change.
 - `src/types.ts`: the shape of the data
 - `src/parse.ts`: checks `rivalry.json` against those types when it loads
 - `src/stats.ts`: works out standings and player records
+- `src/trivia.ts`: works out the trivia, so it updates itself
+- `src/motion.ts`: the scoreboard animation
 - `src/icons.ts`: the team icons
 - `src/hovercard.ts`: the card that pops up over a player's name
 - `src/app.ts`: draws the page
@@ -56,12 +58,21 @@ Replace `"score": null` on a game. `points` is optional and holds each player's 
 
 Copy an existing entry in `series`, give it a new `id` and `name`, and put it at the end. The list runs oldest to newest, and the current holder and streak depend on that order.
 
+## Hand out awards
+
+Add an `awards` list to a series. `note` is optional. Awards also show on the back of the player's card.
+
+```json
+"awards": [
+  { "title": "Least Valuable Player", "player": "sam", "note": "Air-balled a layup." }
+]
+```
+
 ## Change team colours
 
 Edit the four team colours at the top of `styles.css`. Heritage's blue is a placeholder.
 
 ## Ideas for later
 
-- Series MVPs
 - A page for each player
 - A form for adding games without editing JSON

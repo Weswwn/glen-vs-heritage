@@ -24,12 +24,13 @@ ul, ol { list-style: none; }
 
 /* The court: two halves and a centre circle on the seam */
 .court { position: relative; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; min-height: 24rem; }
-.court h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.court h1, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .half { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(1.25rem, 3vw, 2.25rem) var(--gutter); }
 .half.heritage { text-align: right; }
 .half h2 { font: 900 clamp(2rem, 6.5vw, 5rem)/.95 var(--display); }
 .school { margin-top: .35rem; font-size: clamp(.85rem, 1.6vw, 1rem); }
 .tally { font: 900 clamp(9rem, 30vw, 22rem)/.8 var(--display); margin: 2.5rem 0 1rem; }
+.digit { display: inline-block; }
 .unit { font-weight: 600; }
 .court::before, .court::after { content: ""; position: absolute; left: 50%; pointer-events: none; }
 .court::before { top: 0; bottom: 0; border-left: 3px solid #fff; transform: translateX(-50%); }
@@ -91,10 +92,41 @@ td.behind { color: var(--muted); }
 .plate .number { position: absolute; top: .7rem; right: .85rem; font: 800 1.25rem/1 var(--display); }
 .plate .record { font-weight: 600; font-size: .9375rem; }
 
+/* Flipping: both faces share one grid cell, so they are always the same size */
+.hint { margin: -.5rem 0 1.25rem; }
+.slot { position: relative; display: grid; perspective: 60rem; }
+.flipper { display: grid; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, .1, .2, 1); }
+.flipped .flipper { transform: rotateY(180deg); }
+.flipper > .card { grid-area: 1 / 1; backface-visibility: hidden; }
+.flip { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.flip:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.back { transform: rotateY(180deg); padding: .9rem .85rem; font-size: .8125rem; line-height: 1.35; }
+.back-name { font: 800 1.35rem/1.05 var(--display); margin-bottom: .6rem; }
+.back dl > div, .back li { display: flex; justify-content: space-between; gap: .5rem; padding: .3rem 0; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.back dd, .back b { font-weight: 600; }
+.back li b { white-space: nowrap; }
+.honours { margin-top: auto; padding-top: .6rem; }
+.honours b { display: block; }
+.honours p + p { margin-top: .4rem; }
+
+.awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.5rem; }
+.award { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; align-items: start; }
+.award h3 { font: 800 1.5rem/1.05 var(--display); margin: .1rem 0 .35rem; }
+.award-series { font-size: .875rem; color: var(--muted); }
+.award-winner { font-weight: 600; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 0 2.5rem; }
+.facts li { display: flex; align-items: flex-start; gap: .75rem; padding: .9rem 0; border-top: 1px solid var(--rule); }
+.facts .badge { flex: none; width: 1.75rem; height: 1.75rem; margin: 0; }
+.both { background: linear-gradient(90deg, var(--glen) 50%, var(--heritage) 50%); }
+
+@media (prefers-reduced-motion: reduce) { .flipper { transition: none; } }
+
 @media (max-width: 40rem) {
   .court { min-height: 0; }
   .series { grid-template-columns: 1fr; gap: 1rem; }
   .lineup { grid-column: 1; }
   .game { padding: .65rem .7rem .75rem; min-height: 7rem; }
+  .facts { grid-template-columns: 1fr; }
   .cards { grid-template-columns: 1fr 1fr; gap: .75rem; }
 }
