@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { parseRivalry } from "../src/parse.ts";
+import { playerRecords, seriesResult, summarize } from "../src/stats.ts";
+import type { Rivalry, Side } from "../src/types.ts";
+
+interface RawGame {
+  winner?: Side | null;
+  score?: Record<Side, unknown>;
+  points?: Record<string, number>;
+}
+
+// Fixed data, so adding real games to rivalry.json never breaks these tests.
+const heritageFirst: readonly RawGame[] = [{ winner: "heritage" }, { winner: "glen" }, { winner: "glen" }];
+const series = (id: string, games: readonly RawGame[], glen: readonly string[] = ["a"]) => ({
+  id, name: id, bestOf: 3, roster: { glen, heritage: ["b"] }, games,
+});
+const raw = (...list: readonly unknown[]) => ({
+  teams: { glen: { name: "G", school: "GS" }, heritage: { name: "H", school: "HS" } },
+  players: [{ id: "a", name: "A", team: "glen" }, { id: "b", name: "B", team: "heritage" }],
+  series: list,
+});
+
+function parsed(input: unknown): Rivalry {
+  const result = parseRivalry(input);
+  assert.ok(result.ok, result.ok ? "" : result.problems.join("\n"));
+  return result.data;
+}
+function problems(input: unknown): string {
+  const result = parseRivalry(input);
+  assert.ok(!result.ok, "expected problems");
+  return result.problems.join("\n");
+}
+
+test("rivalry.json is valid", () => {
+  const file: unknown = JSON.parse(readFileSync(new URL("../data/rivalry.json", import.meta.url), "utf8"));
+  parsed(file);
+});
+
+test("totals, holder and record by game number", () => {
+  const s = summarize(parsed(raw(series("one", heritageFirst), series("two", heritageFirst))));
+  assert.deepEqual(s.series, { glen: 2, heritage: 0 });
+  assert.deepEqual(s.games, { glen: 4, heritage: 2 });
+  assert.deepEqual(s.byGame[0], { glen: 0, heritage: 2 });
+  assert.equal(s.holder, "glen");
+  assert.equal(s.streak, 2);
+});
+
+test("an unfinished series has no winner", () => {
+  const data = parsed(raw(series("one", [{ winner: "glen" }, { winner: "heritage" }, {}])));
+  assert.deepEqual(data.series.map((s) => seriesResult(s).winner), [null]);
+});
+
+test("a score decides the winner by itself", () => {
+  const data = parsed(raw(series("one", [{ score: { glen: 15, heritage: 21 } }])));
+  assert.equal(data.series[0]?.games[0]?.winner, "heritage");
+});
+
+test("player records follow the roster", () => {
+  const games: readonly RawGame[] = [{ winner: "heritage" }, { winner: "glen", points: { a: 9 } }, { winner: "glen" }];
+  const records = playerRecords(parsed(raw(series("one", games), series("two", heritageFirst))));
+  assert.deepEqual(records.map((r) => [r.seriesWon, r.seriesLost, r.points]), [[2, 0, 9], [0, 2, 0]]);
+});
+
+test("common typing mistakes are all reported", () => {
+  const found = problems(raw(
+    series("one", [{ winner: "heritage", score: { glen: 21, heritage: 15 } }]),
+    series("two", heritageFirst, ["a", "nobody"]),
+  ));
+  assert.match(found, /does not match the score/);
+  assert.match(found, /"nobody" is not in the players list/);
+});
+
+test("wrong types are reported, not thrown", () => {
+  assert.match(problems(null), /rivalry.json must be an object/);
+  assert.match(problems(raw(series("one", [{ score: { glen: "21", heritage: 15 } }]))), /glen must be a whole number/);
+  assert.match(problems({ ...raw(), players: [{ id: "a", name: "A", team: "gleneagle" }] }), /must be "glen" or "heritage"/);
+});

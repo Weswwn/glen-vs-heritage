@@ -2,15 +2,27 @@
 
 The all-time basketball record between friends from Gleneagle Secondary and Heritage Woods Secondary.
 
-It is a plain static site with no build step. Everything on the page is worked out from one file, [`data/rivalry.json`](data/rivalry.json).
+It is a static site written in strict TypeScript and compiled with `tsc`. There is no framework or bundler. Everything on the page is worked out from one file, [`data/rivalry.json`](data/rivalry.json).
 
 ## Run it
 
+You need Node 24 or newer.
+
 ```bash
+npm install
 npm start
 ```
 
-Then open http://localhost:4173. To check the data and logic, run `npm test`. GitHub runs the same check on every push.
+Then open http://localhost:4173. Run `npm start` again after a change.
+
+`npm test` type-checks everything, checks the data file and runs the tests. GitHub does the same on every push to `main` and only updates the live site if it all passes.
+
+## Code
+
+- `src/types.ts`: the shape of the data
+- `src/parse.ts`: checks `rivalry.json` against those types when it loads
+- `src/stats.ts`: works out standings and player records
+- `src/app.ts`: draws the page
 
 ## Add players
 

@@ -1,0 +1,39 @@
+export const SIDES = ["glen", "heritage"] as const;
+export type Side = (typeof SIDES)[number];
+export type PerSide<T> = Readonly<Record<Side, T>>;
+
+export interface Team {
+  readonly name: string;
+  readonly school: string;
+}
+
+export interface Player {
+  readonly id: string;
+  readonly name: string;
+  readonly team: Side;
+}
+
+export interface Game {
+  /** null means the game has not been played. Always agrees with the score. */
+  readonly winner: Side | null;
+  readonly score: PerSide<number> | null;
+  /** Points by player id. */
+  readonly points: ReadonlyMap<string, number>;
+}
+
+export interface Series {
+  readonly id: string;
+  readonly name: string;
+  readonly bestOf: number;
+  readonly date: string | null;
+  readonly location: string | null;
+  readonly roster: PerSide<readonly string[]>;
+  readonly games: readonly Game[];
+}
+
+export interface Rivalry {
+  readonly teams: PerSide<Team>;
+  readonly players: readonly Player[];
+  /** Oldest first. */
+  readonly series: readonly Series[];
+}
