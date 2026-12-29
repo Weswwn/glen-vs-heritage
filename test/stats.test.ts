@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { parseRivalry } from "../src/parse.ts";
 import { playerRecords, seriesResult, summarize } from "../src/stats.ts";
@@ -18,7 +18,7 @@ const series = (id: string, games: readonly RawGame[], glen: readonly string[] =
 });
 const raw = (...list: readonly unknown[]) => ({
   teams: { glen: { name: "G", school: "GS" }, heritage: { name: "H", school: "HS" } },
-  players: [{ id: "a", name: "A", team: "glen" }, { id: "b", name: "B", team: "heritage" }],
+  players: [{ id: "a", firstName: "A", lastName: "Z", team: "glen" }, { id: "b", firstName: "B", lastName: "Z", team: "heritage" }],
   series: list,
 });
 
@@ -33,9 +33,11 @@ function problems(input: unknown): string {
   return result.problems.join("\n");
 }
 
-test("rivalry.json is valid", () => {
+test("rivalry.json is valid and every photo exists", () => {
   const file: unknown = JSON.parse(readFileSync(new URL("../data/rivalry.json", import.meta.url), "utf8"));
-  parsed(file);
+  for (const { photo } of parsed(file).players) {
+    if (photo) assert.ok(existsSync(new URL(`../photos/${photo}`, import.meta.url)), `photos/${photo} is missing`);
+  }
 });
 
 test("totals, holder and record by game number", () => {
@@ -75,5 +77,5 @@ test("common typing mistakes are all reported", () => {
 test("wrong types are reported, not thrown", () => {
   assert.match(problems(null), /rivalry.json must be an object/);
   assert.match(problems(raw(series("one", [{ score: { glen: "21", heritage: 15 } }]))), /glen must be a whole number/);
-  assert.match(problems({ ...raw(), players: [{ id: "a", name: "A", team: "gleneagle" }] }), /must be "glen" or "heritage"/);
+  assert.match(problems({ ...raw(), players: [{ id: "a", firstName: "A", lastName: "Z", team: "gleneagle" }] }), /must be "glen" or "heritage"/);
 });

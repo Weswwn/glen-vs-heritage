@@ -4,17 +4,17 @@
     "heritage": { "name": "Heritage", "school": "Heritage Woods Secondary" }
   },
   "players": [
-    { "id": "wesley-wen", "name": "Wesley Wen", "team": "glen" },
-    { "id": "jeff-hsu", "name": "Jeff Hsu", "team": "glen" },
-    { "id": "nick-sung", "name": "Nick Sung", "team": "glen" },
-    { "id": "logan-wong", "name": "Logan Wong", "team": "glen" },
-    { "id": "dylan-sadat", "name": "Dylan Sadat", "team": "glen" },
-    { "id": "damien-yeo", "name": "Damien Yeo", "team": "heritage" },
-    { "id": "jason-soon", "name": "Jason Soon", "team": "heritage" },
-    { "id": "andrew-park", "name": "Andrew Park", "team": "heritage" },
-    { "id": "brian-diep", "name": "Brian Diep", "team": "heritage" },
-    { "id": "jay-cheong", "name": "Jay Cheong", "team": "heritage" },
-    { "id": "brennan-chow", "name": "Brennan Chow", "team": "heritage" }
+    { "id": "wesley-wen", "firstName": "Wesley", "lastName": "Wen", "team": "glen", "photo": "wesley-wen.jpg" },
+    { "id": "jeff-hsu", "firstName": "Jeff", "lastName": "Hsu", "team": "glen", "photo": "jeff-hsu.jpg" },
+    { "id": "nick-sung", "firstName": "Nick", "lastName": "Sung", "team": "glen", "photo": "nick-sung.jpg" },
+    { "id": "logan-wong", "firstName": "Logan", "lastName": "Wong", "team": "glen", "photo": "logan-wong.jpg" },
+    { "id": "dylan-sadat", "firstName": "Dylan", "lastName": "Sadat", "team": "glen", "photo": "dylan-sadat.jpg" },
+    { "id": "damien-yeo", "firstName": "Damien", "lastName": "Yeo", "team": "heritage", "photo": "damien-yeo.jpg" },
+    { "id": "jason-soon", "firstName": "Jason", "lastName": "Soon", "team": "heritage", "photo": "jason-soon.jpg" },
+    { "id": "andrew-park", "firstName": "Andrew", "lastName": "Park", "team": "heritage", "photo": "andrew-park.jpg" },
+    { "id": "brian-diep", "firstName": "Brian", "lastName": "Diep", "team": "heritage", "photo": "brian-diep.jpg" },
+    { "id": "jay-cheong", "firstName": "Jay", "lastName": "Cheong", "team": "heritage", "photo": "jay-cheong.jpg" },
+    { "id": "brennan-chow", "firstName": "Brennan", "lastName": "Chow", "team": "heritage", "photo": "brennan-chow.jpg" }
   ],
   "series": [
     {

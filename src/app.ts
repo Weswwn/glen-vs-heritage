@@ -1,5 +1,5 @@
 import { parseRivalry } from "./parse.ts";
-import { other, playerRecords, seriesResult, summarize } from "./stats.ts";
+import { fullName, other, playerRecords, seriesResult, summarize } from "./stats.ts";
 import type { PlayerRecord, Summary } from "./stats.ts";
 import { SIDES } from "./types.ts";
 import type { PerSide, Rivalry, Series, Side } from "./types.ts";
@@ -63,7 +63,7 @@ function renderSeries(series: Series, data: Rivalry): HTMLElement {
   }));
   games.style.setProperty("--count", String(series.games.length || 1));
 
-  const names = new Map(data.players.map((p) => [p.id, p.name]));
+  const names = new Map(data.players.map((p) => [p.id, fullName(p)]));
   const lineups = SIDES.filter((side) => series.roster[side].length > 0)
     .map((side) => el("p", "",
       `${teams[side].name}: ${series.roster[side].map((id) => names.get(id) ?? id).join(", ")}`));
@@ -99,22 +99,44 @@ function renderNumbers(data: Rivalry, sum: Summary): HTMLElement {
 }
 
 const byRecord = (a: PlayerRecord, b: PlayerRecord): number =>
-  b.seriesWon - a.seriesWon || a.seriesLost - b.seriesLost || b.points - a.points || a.name.localeCompare(b.name);
+  b.seriesWon - a.seriesWon || a.seriesLost - b.seriesLost || b.points - a.points || fullName(a).localeCompare(fullName(b));
 
-function renderPlayers(data: Rivalry): HTMLElement {
+function renderPortrait(p: PlayerRecord): HTMLElement {
+  if (!p.photo) {
+    const initials = el("div", "portrait initials", `${p.firstName.charAt(0)}${p.lastName.charAt(0)}`);
+    initials.setAttribute("aria-hidden", "true");
+    return initials;
+  }
+  const img = el("img", "portrait");
+  img.loading = "lazy";
+  img.width = 280;
+  img.height = 320;
+  img.alt = ""; // The name is right below it.
+  img.src = `photos/${p.photo}`;
+  return img;
+}
+
+function renderCard(p: PlayerRecord): HTMLElement {
+  return el("li", `card ${p.team}`,
+    renderPortrait(p),
+    el("div", "plate",
+      el("h4", "", el("span", "first", p.firstName), " ", el("span", "last", p.lastName)),
+      el("p", "record", `${p.seriesWon}–${p.seriesLost} in series`),
+      p.scoredGames > 0 ? el("p", "", `${(p.points / p.scoredGames).toFixed(1)} points a game`) : null,
+      ...p.played.map((name) => el("p", "", name))));
+}
+
+function renderRoster(data: Rivalry): HTMLElement {
   const records = playerRecords(data).sort(byRecord);
-  const line = (p: PlayerRecord) => {
-    const bits = [`${p.seriesWon}–${p.seriesLost} in series`];
-    if (p.scoredGames > 0) bits.push(`${(p.points / p.scoredGames).toFixed(1)} points a game`);
-    return el("li", "", el("span", "", p.name), el("span", "", bits.join(", ")));
-  };
-  const column = (side: Side) => {
+  const group = (side: Side) => {
     const players = records.filter((p) => p.team === side);
-    return el("div", "",
-      el("h3", side, data.teams[side].name),
-      players.length > 0 ? el("ul", "", ...players.map(line)) : el("p", "note", "No players added yet."));
+    return el("div", "squad",
+      el("h3", "", data.teams[side].name),
+      players.length > 0 ? el("ul", "cards", ...players.map(renderCard)) : el("p", "note", "No players added yet."));
   };
-  return el("section", "", el("h2", "", "Players"), el("div", "rosters", ...SIDES.map(column)));
+  const section = el("section", "", el("h2", "", "The roster"), ...SIDES.map(group));
+  section.id = "roster";
+  return section;
 }
 
 async function load(): Promise<Rivalry> {
@@ -137,7 +159,7 @@ async function start(): Promise<void> {
       el("section", "", el("h2", "", "Every series"),
         ...[...data.series].reverse().map((s) => renderSeries(s, data))),
       renderNumbers(data, sum),
-      renderPlayers(data));
+      renderRoster(data));
   } catch (err: unknown) {
     console.error(err);
     main.replaceChildren(el("p", "note", "The record could not be loaded. Check data/rivalry.json for a typing mistake, then reload."));

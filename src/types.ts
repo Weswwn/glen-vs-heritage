@@ -9,8 +9,11 @@ export interface Team {
 
 export interface Player {
   readonly id: string;
-  readonly name: string;
+  readonly firstName: string;
+  readonly lastName: string;
   readonly team: Side;
+  /** File name inside photos/, or null to show initials. */
+  readonly photo: string | null;
 }
 
 export interface Game {

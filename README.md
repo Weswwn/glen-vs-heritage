@@ -29,14 +29,14 @@ Then open http://localhost:4173. Run `npm start` again after a change.
 Add each person once to `players`, then list their ids in the `roster` of every series they played in.
 
 ```json
-{ "id": "sam", "name": "Sam", "team": "glen" }
+{ "id": "sam", "firstName": "Sam", "lastName": "Lee", "team": "glen", "photo": "sam.jpg" }
 ```
 
 ```json
 "roster": { "glen": ["sam"], "heritage": ["alex"] }
 ```
 
-`team` is `glen` or `heritage`.
+`team` is `glen` or `heritage`. `photo` is a file in `photos/`, ideally cropped to 7:8 (such as 560 by 640). Use `null` to show initials instead.
 
 ## Add scores
 
@@ -60,6 +60,6 @@ Edit the four team colours at the top of `styles.css`. Heritage's blue is a plac
 
 ## Ideas for later
 
-- Series MVPs and photos
+- Series MVPs
 - A page for each player
 - A form for adding games without editing JSON

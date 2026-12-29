@@ -56,7 +56,17 @@ export function parseRivalry(raw: unknown): ParseResult {
     const id = text(o["id"], `${where} id`);
     if (playerIds.has(id)) problems.push(`Player id "${id}" is used twice`);
     playerIds.add(id);
-    return { id, name: text(o["name"], `${where} name`), team: side(o["team"], `${where} team`) };
+    const photo = optionalText(o["photo"], `${where} photo`);
+    if (photo && !/^[a-z0-9-]+\.(jpg|png|webp)$/.test(photo)) {
+      problems.push(`${where} photo must be a file name like sam.jpg`);
+    }
+    return {
+      id,
+      firstName: text(o["firstName"], `${where} firstName`),
+      lastName: text(o["lastName"], `${where} lastName`),
+      team: side(o["team"], `${where} team`),
+      photo,
+    };
   };
 
   const game = (v: unknown, where: string, rostered: ReadonlySet<string>): Game => {

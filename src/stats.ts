@@ -21,12 +21,15 @@ export interface Summary {
 }
 
 export interface PlayerRecord extends Player {
+  /** Names of the series they played in, oldest first. */
+  readonly played: readonly string[];
   readonly seriesWon: number;
   readonly seriesLost: number;
   readonly points: number;
   readonly scoredGames: number;
 }
 
+export const fullName = (p: Player): string => `${p.firstName} ${p.lastName}`;
 export const other = (side: Side): Side => (side === "glen" ? "heritage" : "glen");
 const tally = (): Tally => ({ glen: 0, heritage: 0 });
 
@@ -71,6 +74,7 @@ export function summarize(data: Rivalry): Summary {
 
 export function playerRecords(data: Rivalry): PlayerRecord[] {
   return data.players.map((player) => {
+    const played: string[] = [];
     let seriesWon = 0;
     let seriesLost = 0;
     let points = 0;
@@ -78,6 +82,7 @@ export function playerRecords(data: Rivalry): PlayerRecord[] {
     for (const s of data.series) {
       const side = SIDES.find((x) => s.roster[x].includes(player.id));
       if (!side) continue;
+      played.push(s.name);
       const { winner } = seriesResult(s);
       if (winner === side) seriesWon += 1;
       else if (winner) seriesLost += 1;
@@ -88,6 +93,6 @@ export function playerRecords(data: Rivalry): PlayerRecord[] {
         scoredGames += 1;
       }
     }
-    return { ...player, seriesWon, seriesLost, points, scoredGames };
+    return { ...player, played, seriesWon, seriesLost, points, scoredGames };
   });
 }

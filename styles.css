@@ -59,16 +59,22 @@ td, thead th:not(:first-child) { width: 24%; text-align: right; }
 td { font: 800 1.5rem/1 var(--display); }
 td.behind { color: var(--muted); }
 
-.rosters { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-.rosters h3 { padding: .5rem .75rem; font: 800 1.25rem/1.2 var(--display); }
-.rosters li { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem .75rem; border-bottom: 1px solid var(--rule); }
-.rosters li span:last-child { color: var(--muted); text-align: right; }
-.rosters .note { padding: .65rem .75rem; }
+/* Player cards: photo on top, team-coloured name plate below */
+.squad + .squad { margin-top: 2.5rem; }
+.squad h3 { font: 800 1.25rem/1.2 var(--display); margin-bottom: .75rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem; }
+.card { display: flex; flex-direction: column; }
+.portrait { display: block; width: 100%; height: auto; aspect-ratio: 7 / 8; object-fit: cover; }
+.initials { display: grid; place-items: center; background: #e9ebee; color: var(--muted); font: 900 5rem/1 var(--display); }
+.plate { flex: 1; padding: .75rem .85rem .9rem; font-size: .8125rem; line-height: 1.4; }
+.plate h4 { margin: 0 0 .5rem; font: 600 .9375rem/1.2 var(--body); }
+.plate .last { display: block; font: 900 2rem/1 var(--display); }
+.plate .record { font-weight: 600; font-size: .9375rem; }
 
 @media (max-width: 40rem) {
   .court { min-height: 0; }
   .series { grid-template-columns: 1fr; gap: 1rem; }
   .lineup { grid-column: 1; }
   .game { padding: .65rem .7rem .75rem; min-height: 7rem; }
-  .rosters { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: 1fr 1fr; gap: .75rem; }
 }
