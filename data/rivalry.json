@@ -4,17 +4,17 @@
     "heritage": { "name": "Heritage", "school": "Heritage Woods Secondary" }
   },
   "players": [
-    { "id": "wesley-wen", "firstName": "Wesley", "lastName": "Wen", "team": "glen", "photo": "wesley-wen.jpg" },
-    { "id": "jeff-hsu", "firstName": "Jeff", "lastName": "Hsu", "team": "glen", "photo": "jeff-hsu.jpg" },
-    { "id": "nick-sung", "firstName": "Nick", "lastName": "Sung", "team": "glen", "photo": "nick-sung.jpg" },
-    { "id": "logan-wong", "firstName": "Logan", "lastName": "Wong", "team": "glen", "photo": "logan-wong.jpg" },
+    { "id": "wesley-wen", "firstName": "Wesley", "lastName": "Wen", "nickname": "Not a Shooter", "number": 17, "team": "glen", "photo": "wesley-wen.jpg" },
+    { "id": "jeff-hsu", "firstName": "Jeff", "lastName": "Hsu", "nickname": "Big Lips", "number": 7, "team": "glen", "photo": "jeff-hsu.jpg" },
+    { "id": "nick-sung", "firstName": "Nick", "lastName": "Sung", "nickname": "Asian KD", "number": 12, "team": "glen", "photo": "nick-sung.jpg" },
+    { "id": "logan-wong", "firstName": "Logan", "lastName": "Wong", "nickname": "Snowflake", "number": 3, "team": "glen", "photo": "logan-wong.jpg" },
     { "id": "dylan-sadat", "firstName": "Dylan", "lastName": "Sadat", "nickname": "Egg White", "number": 8, "team": "glen", "photo": "dylan-sadat.jpg" },
-    { "id": "damien-yeo", "firstName": "Damien", "lastName": "Yeo", "team": "heritage", "photo": "damien-yeo.jpg" },
-    { "id": "jason-soon", "firstName": "Jason", "lastName": "Soon", "team": "heritage", "photo": "jason-soon.jpg" },
-    { "id": "andrew-park", "firstName": "Andrew", "lastName": "Park", "team": "heritage", "photo": "andrew-park.jpg" },
-    { "id": "brian-diep", "firstName": "Brian", "lastName": "Diep", "team": "heritage", "photo": "brian-diep.jpg" },
-    { "id": "jay-cheong", "firstName": "Jay", "lastName": "Cheong", "team": "heritage", "photo": "jay-cheong.jpg" },
-    { "id": "brennan-chow", "firstName": "Brennan", "lastName": "Chow", "team": "heritage", "photo": "brennan-chow.jpg" }
+    { "id": "damien-yeo", "firstName": "Damien", "lastName": "Yeo", "nickname": "Workers Comp", "number": 10, "team": "heritage", "photo": "damien-yeo.jpg" },
+    { "id": "jason-soon", "firstName": "Jason", "lastName": "Soon", "nickname": "Kinslayer", "number": 69, "team": "heritage", "photo": "jason-soon.jpg" },
+    { "id": "andrew-park", "firstName": "Andrew", "lastName": "Park", "nickname": "Trip Nip", "number": 3, "team": "heritage", "photo": "andrew-park.jpg" },
+    { "id": "brian-diep", "firstName": "Brian", "lastName": "Diep", "nickname": "The Little Big Man (JaVale)", "number": 12, "team": "heritage", "photo": "brian-diep.jpg" },
+    { "id": "jay-cheong", "firstName": "Jay", "lastName": "Cheong", "nickname": "Chicken Little (Big Booty)", "number": 7, "team": "heritage", "photo": "jay-cheong.jpg" },
+    { "id": "brennan-chow", "firstName": "Brennan", "lastName": "Chow", "nickname": "Super Jew", "number": 0, "team": "heritage", "photo": "brennan-chow.jpg" }
   ],
   "series": [
     {
