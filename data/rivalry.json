@@ -3,7 +3,16 @@
     "glen": { "name": "Glen", "school": "Gleneagle Secondary" },
     "heritage": { "name": "Heritage", "school": "Heritage Woods Secondary" }
   },
-  "players": [],
+  "players": [
+    { "id": "wesley-wen", "name": "Wesley Wen", "team": "glen" },
+    { "id": "jeff-hsu", "name": "Jeff Hsu", "team": "glen" },
+    { "id": "nick-sung", "name": "Nick Sung", "team": "glen" },
+    { "id": "logan-wong", "name": "Logan Wong", "team": "glen" },
+    { "id": "damien-yeo", "name": "Damien Yeo", "team": "heritage" },
+    { "id": "jason-soon", "name": "Jason Soon", "team": "heritage" },
+    { "id": "andrew-park", "name": "Andrew Park", "team": "heritage" },
+    { "id": "brian-diep", "name": "Brian Diep", "team": "heritage" }
+  ],
   "series": [
     {
       "id": "2026-summer",
@@ -11,7 +20,10 @@
       "bestOf": 3,
       "date": null,
       "location": null,
-      "roster": { "glen": [], "heritage": [] },
+      "roster": {
+        "glen": ["wesley-wen", "jeff-hsu", "nick-sung", "logan-wong"],
+        "heritage": ["damien-yeo", "jason-soon", "andrew-park", "brian-diep"]
+      },
       "games": [
         { "winner": "heritage", "score": null },
         { "winner": "glen", "score": null },
