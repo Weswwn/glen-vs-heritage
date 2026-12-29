@@ -14,7 +14,7 @@
     { "id": "andrew-park", "name": "Andrew Park", "team": "heritage" },
     { "id": "brian-diep", "name": "Brian Diep", "team": "heritage" },
     { "id": "jay-cheong", "name": "Jay Cheong", "team": "heritage" },
-    { "id": "brennan-park", "name": "Brennan Park", "team": "heritage" }
+    { "id": "brennan-chow", "name": "Brennan Chow", "team": "heritage" }
   ],
   "series": [
     {
@@ -41,7 +41,7 @@
       "location": null,
       "roster": {
         "glen": ["wesley-wen", "nick-sung", "logan-wong", "dylan-sadat"],
-        "heritage": ["andrew-park", "jay-cheong", "brennan-park", "brian-diep"]
+        "heritage": ["andrew-park", "jay-cheong", "brennan-chow", "brian-diep"]
       },
       "games": [
         { "winner": "heritage", "score": null },
