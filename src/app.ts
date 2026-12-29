@@ -1,3 +1,5 @@
+import { playArenaIntro } from "./arena.ts";
+import { el, renderPortrait } from "./dom.ts";
 import { drought, elapsed, when } from "./drought.ts";
 import { createHoverCard } from "./hovercard.ts";
 import type { AttachCard } from "./hovercard.ts";
@@ -10,18 +12,6 @@ import { trivia } from "./trivia.ts";
 import { SIDES } from "./types.ts";
 import type { PerSide, Rivalry, Series, Side } from "./types.ts";
 
-type Child = Node | string | null;
-
-// Tiny element builder. Text always goes in as text, never as HTML.
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K, className: string, ...children: readonly Child[]
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  node.append(...children.filter((c) => c !== null));
-  return node;
-}
-
 function byId(id: string): HTMLElement {
   const node = document.getElementById(id);
   if (!node) throw new Error(`index.html has no #${id}`);
@@ -30,7 +20,7 @@ function byId(id: string): HTMLElement {
 
 const plural = (n: number, one: string): string => `${n} ${n === 1 ? one : `${one}s`}`;
 
-function renderCourt(data: Rivalry, sum: Summary): void {
+function renderCourt(data: Rivalry, sum: Summary, records: readonly PlayerRecord[]): void {
   const numbers = { glen: scoreboardNumber(sum.series.glen), heritage: scoreboardNumber(sum.series.heritage) };
   const half = (side: Side) =>
     el("div", `half ${side}`,
@@ -40,9 +30,15 @@ function renderCourt(data: Rivalry, sum: Summary): void {
       el("div", "",
         el("p", "tally", ...numbers[side].nodes),
         el("p", "unit", `series ${sum.series[side] === 1 ? "win" : "wins"}`)));
+  const play = el("button", "play");
+  play.type = "button";
+  play.title = "Play the lineup intro";
+  play.setAttribute("aria-label", "Play the lineup intro");
+  play.addEventListener("click", () => { playArenaIntro(data, sum, records); });
   byId("court").replaceChildren(
     el("h1", "", `${data.teams.glen.name} vs ${data.teams.heritage.name}`),
-    ...SIDES.map(half));
+    ...SIDES.map(half),
+    play);
   for (const side of SIDES) numbers[side].play();
 }
 
@@ -184,21 +180,6 @@ function renderNumbers(data: Rivalry, sum: Summary): HTMLElement {
 const byRecord = (a: PlayerRecord, b: PlayerRecord): number =>
   b.seriesWon - a.seriesWon || a.seriesLost - b.seriesLost || b.points - a.points || fullName(a).localeCompare(fullName(b));
 
-function renderPortrait(p: PlayerRecord): HTMLElement {
-  if (!p.photo) {
-    const initials = el("div", "portrait initials", `${p.firstName.charAt(0)}${p.lastName.charAt(0)}`);
-    initials.setAttribute("aria-hidden", "true");
-    return initials;
-  }
-  const img = el("img", "portrait");
-  img.loading = "lazy";
-  img.width = 280;
-  img.height = 320;
-  img.alt = ""; // The name is right below it.
-  img.src = `photos/${p.photo}`;
-  return img;
-}
-
 function renderCard(p: PlayerRecord, top: HTMLElement = renderPortrait(p)): HTMLElement {
   return el("div", `card ${p.team}`,
     top,
@@ -299,7 +280,7 @@ async function start(): Promise<void> {
     const sum = summarize(data);
     const records = playerRecords(data).sort(byRecord);
     const attachCard = createHoverCard();
-    renderCourt(data, sum);
+    renderCourt(data, sum, records);
     const sections = [
       renderHeadline(data, sum),
       renderDrought(data),

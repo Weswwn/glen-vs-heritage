@@ -2,11 +2,12 @@
 import type { PerSide, Side } from "./types.ts";
 
 const PATHS: PerSide<string> = {
-  // Three talon slashes
+  // Eagle head: feathers, eye, beak and jaw
   glen:
-    "M4.5 2.5C10 8 10 15.5 3 21.5 5.8 15.5 6.3 9 4.5 2.5Z" +
-    "M11.5 1.5C17.5 7.5 17.5 16 10 22.5 13 16 13.5 8.5 11.5 1.5Z" +
-    "M18.5 2.5C24 8 24 15.5 17 21.5 19.8 15.5 20.3 9 18.5 2.5Z",
+    "M17.4 6.2C15 3.6 11.8 2 8.6 2.4 6.4 2.7 4.6 3.7 3.4 5.2L5 5.5C3.2 7 1.9 9 1.5 11.3L3.4 10.6C2.4 13 2.3 15.4 3 17.8L4.7 16C4.9 18.4 5.9 20.5 7.7 22.2L8.4 19.6C9.8 21.2 11.7 22.2 14 22.4 12.8 20.6 12.3 18.6 12.6 16.6 12.8 15.2 13.4 14.1 14.4 13.2 13.5 12.6 12.9 11.7 12.8 10.6L15.6 10.6C15.4 9.4 15.5 8.5 16 7.6Z" +
+    "M9.6 6.3L14.4 8.1C13.4 9.3 11 9 9.6 6.3Z" +
+    "M17.3 7.6C20.8 7.3 23.4 9.2 23.4 12.3 23.4 14.2 22.8 15.8 21.6 17.4 21.4 15.3 20.4 13.8 18.6 13.1 17.2 12.6 15.8 12.7 14.5 12.2L17.1 11.6C16.6 10.2 16.7 8.8 17.3 7.6Z" +
+    "M15.5 14C17 13.9 18.5 14.3 19.5 15.3 18.4 16.3 16.4 16.5 14.6 16.1 14.7 15.3 15 14.5 15.5 14Z",
   // Bear paw: four toes and a pad
   heritage:
     "M2 10.5a2.2 2.9 0 1 0 4.4 0a2.2 2.9 0 1 0-4.4 0Z" +
@@ -26,6 +27,7 @@ export function teamIcon(side: Side, className = "icon"): SVGSVGElement {
   svg.setAttribute("aria-hidden", "true");
   const path = document.createElementNS(SVG, "path");
   path.setAttribute("d", PATHS[side]);
+  path.setAttribute("fill-rule", "evenodd"); // Cuts the eye out of the eagle.
   svg.append(path);
   return svg;
 }

@@ -24,9 +24,11 @@ Then open http://localhost:4173. Run `npm start` again after a change.
 - `src/stats.ts`: works out standings and player records
 - `src/trivia.ts`: works out the trivia, so it updates itself
 - `src/drought.ts`: works out the drought clock
+- `src/arena.ts`: the full-screen lineup intro
 - `src/motion.ts`: the scoreboard animation and confetti
 - `src/icons.ts`: the team icons
 - `src/hovercard.ts`: the card that pops up over a player's name
+- `src/dom.ts`: small helpers for building the page
 - `src/app.ts`: draws the page
 
 ## Add players

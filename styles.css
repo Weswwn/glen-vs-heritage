@@ -36,6 +36,60 @@ ul, ol { list-style: none; }
 .court::before { top: 0; bottom: 0; border-left: 3px solid #fff; transform: translateX(-50%); }
 .court::after { top: 50%; width: clamp(5rem, 17vw, 13rem); aspect-ratio: 1; border: 3px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); }
 
+/* The play button sits in the centre circle */
+.play { position: absolute; z-index: 1; left: 50%; top: 50%; width: clamp(3.25rem, 8vw, 6rem); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: #fff; cursor: pointer; transform: translate(-50%, -50%); transition: transform .15s; }
+.play::before { content: ""; position: absolute; inset: 29% 24% 29% 35%; background: var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.play:hover { transform: translate(-50%, -50%) scale(1.08); }
+.play:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+/* Arena intro */
+html:has(dialog[open]) { overflow: hidden; }
+.arena { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--ink); }
+.stage, .slide { width: 100%; height: 100%; }
+.slide { position: relative; overflow: hidden; }
+.slide-icon { fill: currentColor; }
+.slide-team { font: 900 clamp(4rem, 16vw, 13rem)/.9 var(--display); }
+.slide-sub { font-size: clamp(1rem, 2.2vw, 1.5rem); font-weight: 600; }
+.team-slide { display: grid; place-content: center; justify-items: center; gap: 1rem; text-align: center; }
+.team-slide .slide-icon { width: min(34vh, 45vw); height: min(34vh, 45vw); }
+
+.player-slide { display: flex; align-items: center; justify-content: center; gap: clamp(1.5rem, 5vw, 5rem); padding: 1.5rem; }
+.player-slide.from-heritage { flex-direction: row-reverse; }
+.slide-photo { position: relative; flex: none; width: min(56vh, 34vw); }
+.slide-photo .portrait { border: 6px solid #fff; }
+.slide-name { position: relative; }
+.slide-first { font: 800 clamp(1.75rem, 5vw, 4rem)/1 var(--display); }
+.slide-last { font: 900 clamp(4rem, 13vw, 11rem)/.88 var(--display); }
+.slide-nickname { margin-top: 1rem; font-size: clamp(1.15rem, 2.6vw, 2rem); font-weight: 600; line-height: 1.2; }
+.slide-number { position: absolute; top: 50%; right: -2vw; font: 900 min(95vh, 60vw)/.8 var(--display); opacity: .13; transform: translateY(-50%); }
+.from-heritage .slide-number { right: auto; left: -2vw; }
+
+.final-slide { display: grid; grid-template-columns: 1fr 1fr; }
+.final-half { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; padding: 1rem 1rem 6rem; text-align: center; }
+.final-half .slide-team { font-size: clamp(2.5rem, 9vw, 7rem); }
+.final-half .slide-icon { width: min(20vh, 26vw); height: min(20vh, 26vw); }
+.final-half ul { margin-top: .75rem; font-size: clamp(1rem, 1.8vw, 1.25rem); line-height: 1.6; }
+.arena-button { padding: .7rem 1.2rem; border: 0; background: #fff; color: var(--ink); font: 600 1rem/1 var(--body); cursor: pointer; }
+.arena-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.arena-skip { position: absolute; top: 1.25rem; right: 1.25rem; }
+.arena-controls { position: absolute; left: 0; right: 0; bottom: 2rem; display: flex; justify-content: center; gap: .75rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .team-slide > * { animation: rise .45s cubic-bezier(.2, .8, .2, 1) both; }
+  .team-slide > :nth-child(2) { animation-delay: .08s; }
+  .team-slide > :nth-child(3) { animation-delay: .16s; }
+  .slide-photo { animation: slide-in .5s cubic-bezier(.15, .85, .25, 1) both; }
+  .slide-name { animation: slide-in .5s .14s cubic-bezier(.15, .85, .25, 1) both; }
+  .slide-nickname { animation: rise .35s .75s both; }
+  .from-glen { --from: -70vw; }
+  .from-heritage { --from: 70vw; }
+  .final-half { animation: slide-in .55s cubic-bezier(.15, .85, .25, 1) both; }
+  .final-half.glen { --from: -50vw; }
+  .final-half.heritage { --from: 50vw; }
+}
+@keyframes slide-in { from { transform: translateX(var(--from)); opacity: 0; } }
+@keyframes rise { from { transform: translateY(2rem); opacity: 0; } }
+
 main { max-width: 72rem; margin: 0 auto; padding: 0 var(--gutter) 4rem; }
 .lede { font: 800 clamp(1.75rem, 4vw, 2.75rem)/1.1 var(--display); max-width: 30ch; padding: 2.5rem 0 1rem; text-wrap: balance; }
 section { padding-top: 3rem; }
@@ -138,6 +192,9 @@ td.behind { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .stats { transition: none; } }
 
 @media (max-width: 40rem) {
+  .player-slide, .player-slide.from-heritage { flex-direction: column; gap: 1.25rem; text-align: center; }
+  .slide-photo { width: min(62vw, 40vh); }
+  .slide-number { top: 22%; }
   .court { min-height: 0; }
   .series, .season { grid-template-columns: 1fr; gap: 1rem; }
   .lineup { grid-column: 1; }
