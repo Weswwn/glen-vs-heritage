@@ -46,7 +46,7 @@
       "games": [
         { "winner": "heritage", "score": { "glen": 10, "heritage": 11 } },
         { "winner": "glen", "score": { "glen": 11, "heritage": 9 } },
-        { "winner": "glen", "score": { "glen": 11, "heritage": 8 } }
+        { "winner": "glen", "score": { "glen": 11, "heritage": 7 } }
       ]
     }
   ]
