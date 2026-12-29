@@ -66,16 +66,31 @@ function dateLabel(date: string): string {
     : `Around ${start.toLocaleDateString("en-CA", { month: "long", year: "numeric" })}`;
 }
 
+/** A player's name that shows their card on hover, focus or tap. */
+function renderName(player: PlayerRecord, attachCard: AttachCard): HTMLElement {
+  const name = el("button", "name", fullName(player));
+  name.type = "button";
+  attachCard(name, () => renderCard(player));
+  return name;
+}
+
+function renderInjured(series: Series, records: readonly PlayerRecord[], attachCard: AttachCard): HTMLElement {
+  const names = series.injured.flatMap(({ player: id, note }) => {
+    const player = records.find((p) => p.id === id);
+    if (!player) return [];
+    return [el("li", `${player.team}-side`, renderName(player, attachCard), note === null ? null : el("span", "injury-note", note))];
+  });
+  return el("div", "side",
+    el("p", "team injured", el("span", "cross"), "Injured"),
+    names.length > 0 ? el("ul", "", ...names) : el("p", "nobody", "Nobody"));
+}
+
 function renderLineup(
   side: Side, series: Series, data: Rivalry, records: readonly PlayerRecord[], attachCard: AttachCard,
 ): HTMLElement {
   const names = series.roster[side].flatMap((id) => {
     const player = records.find((p) => p.id === id);
-    if (!player) return [];
-    const name = el("button", "name", fullName(player));
-    name.type = "button";
-    attachCard(name, () => renderCard(player));
-    return [el("li", "", name)];
+    return player ? [el("li", "", renderName(player, attachCard))] : [];
   });
   return el("div", `side ${side}-side`,
     el("p", `team ${side}`, teamIcon(side), data.teams[side].name),
@@ -112,7 +127,7 @@ function renderSeries(
       el("p", "result", winner ? teamIcon(winner, `icon badge ${winner}`) : null, result),
       where ? el("p", "note", where) : null),
     games,
-    lineups.length > 0 ? el("div", "lineup", ...lineups) : null);
+    el("div", "lineup", ...lineups, renderInjured(series, records, attachCard)));
 }
 
 function renderDrought(data: Rivalry): HTMLElement | null {
@@ -201,7 +216,8 @@ function renderStats(p: PlayerRecord): HTMLElement {
       stat("Games", `${p.gamesWon}–${p.gamesLost}`),
       stat("Games won", played > 0 ? `${Math.round((p.gamesWon / played) * 100)}%` : "N/A"),
       p.scoredGames > 0 ? stat("Points a game", (p.points / p.scoredGames).toFixed(1)) : null,
-      ...p.history.map((h) => stat(h.name, `${outcome[h.result]} ${h.won}–${h.lost}`))),
+      ...p.history.map((h) => stat(h.name, `${outcome[h.result]} ${h.won}–${h.lost}`)),
+      ...p.injuries.map((name) => stat(name, "Injured"))),
     ...p.awards.map((a) => el("p", "", el("b", "", a.title), a.series)));
 }
 

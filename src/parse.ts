@@ -1,7 +1,7 @@
 // Turns untyped JSON into a Rivalry. TypeScript cannot check a file loaded at
 // runtime, so nothing gets past here unless its shape and values are right.
 import { SIDES } from "./types.ts";
-import type { Award, Game, PerSide, Player, Rivalry, Series, Side, Team } from "./types.ts";
+import type { Award, Game, Injury, PerSide, Player, Rivalry, Series, Side, Team } from "./types.ts";
 
 export type ParseResult =
   | { readonly ok: true; readonly data: Rivalry }
@@ -110,6 +110,13 @@ export function parseRivalry(raw: unknown): ParseResult {
     return { title: text(o["title"], `${where} title`), player: id, note: optionalText(o["note"], `${where} note`) };
   };
 
+  const injury = (v: unknown, where: string): Injury => {
+    const o = object(v, where);
+    const id = text(o["player"], `${where} player`);
+    if (!playerIds.has(id)) problems.push(`${where}: "${id}" is not in the players list`);
+    return { player: id, note: optionalText(o["note"], `${where} note`) };
+  };
+
   const seriesIds = new Set<string>();
   const oneSeries = (v: unknown, i: number): Series => {
     const o = object(v, `Series ${i + 1}`);
@@ -138,8 +145,11 @@ export function parseRivalry(raw: unknown): ParseResult {
     const awards = o["awards"] == null ? [] : list(o["awards"], `${where} awards`).map((a, n) =>
       award(a, `${where}, award ${n + 1}`, rostered));
 
+    const injured = o["injured"] == null ? [] : list(o["injured"], `${where} injured`).map((x, n) =>
+      injury(x, `${where}, injury ${n + 1}`));
+
     return {
-      id, name, bestOf, roster, games, awards,
+      id, name, bestOf, roster, games, awards, injured,
       date: optionalDate(o["date"], `${where} date`),
       location: optionalText(o["location"], `${where} location`),
     };

@@ -34,6 +34,12 @@ export interface Award {
   readonly note: string | null;
 }
 
+export interface Injury {
+  /** Player id. */
+  readonly player: string;
+  readonly note: string | null;
+}
+
 export interface Series {
   readonly id: string;
   readonly name: string;
@@ -44,6 +50,7 @@ export interface Series {
   readonly roster: PerSide<readonly string[]>;
   readonly games: readonly Game[];
   readonly awards: readonly Award[];
+  readonly injured: readonly Injury[];
 }
 
 export interface Rivalry {

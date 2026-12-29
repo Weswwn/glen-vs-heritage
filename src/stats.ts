@@ -32,6 +32,8 @@ export interface PlayerRecord extends Player {
   /** Oldest first. */
   readonly history: readonly PlayerSeries[];
   readonly awards: readonly { readonly title: string; readonly series: string }[];
+  /** Names of the series they were injured for. */
+  readonly injuries: readonly string[];
   readonly seriesWon: number;
   readonly seriesLost: number;
   readonly gamesWon: number;
@@ -97,8 +99,9 @@ export function playerRecords(data: Rivalry): PlayerRecord[] {
     const points = data.series.flatMap((s) => s.games.flatMap((g) => g.points.get(player.id) ?? []));
     const awards = data.series.flatMap((s) =>
       s.awards.filter((a) => a.player === player.id).map((a) => ({ title: a.title, series: s.name })));
+    const injuries = data.series.filter((s) => s.injured.some((x) => x.player === player.id)).map((s) => s.name);
     return {
-      ...player, history, awards,
+      ...player, history, awards, injuries,
       seriesWon: history.filter((h) => h.result === "won").length,
       seriesLost: history.filter((h) => h.result === "lost").length,
       gamesWon: sum(history.map((h) => h.won)),

@@ -61,6 +61,14 @@ Replace `"score": null` on a game. `points` is optional and holds each player's 
 
 Copy an existing entry in `series`, give it a new `id` and `name`, and put it at the end. Set `date` to the day it was played, like `"2026-07-18"`, because the drought clock counts from it. If you only know the month, use `"2026-07"` and the clock will say it is approximate. The list runs oldest to newest, and the current holder and streak depend on that order.
 
+## List injuries
+
+Every series has an injured spot. Add anyone who missed it to that series' `injured` list. `note` is optional.
+
+```json
+"injured": [{ "player": "sam", "note": "Rolled an ankle." }]
+```
+
 ## Hand out awards
 
 Add an `awards` list to a series. `note` is optional. Awards also show in the player's stats.

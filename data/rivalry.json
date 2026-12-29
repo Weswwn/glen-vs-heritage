@@ -27,6 +27,7 @@
         "glen": ["wesley-wen", "jeff-hsu", "nick-sung", "logan-wong"],
         "heritage": ["damien-yeo", "jason-soon", "andrew-park", "brian-diep"]
       },
+      "injured": [],
       "awards": [
         { "title": "Least Valuable Player", "player": "andrew-park" },
         { "title": "Left It All on the Court", "player": "jason-soon", "note": "Threw up mid-game." }
@@ -47,6 +48,7 @@
         "glen": ["wesley-wen", "nick-sung", "logan-wong", "dylan-sadat"],
         "heritage": ["andrew-park", "jay-cheong", "brennan-chow", "brian-diep"]
       },
+      "injured": [{ "player": "damien-yeo" }],
       "awards": [
         { "title": "Least Valuable Player", "player": "brennan-chow", "note": "Most airballs of the series." }
       ],

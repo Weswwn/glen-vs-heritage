@@ -145,3 +145,11 @@ test("dates must be real days", () => {
   assert.match(problems(raw({ ...series("one", heritageFirst), date: "2026-02-31" })), /must be a real date/);
   assert.match(problems(raw({ ...series("one", heritageFirst), date: "July 18" })), /must be a real date/);
 });
+
+test("injuries show on the player without counting as a series played", () => {
+  const input = raw({ ...series("one", heritageFirst, []), injured: [{ player: "a" }] });
+  const [a] = playerRecords(parsed(input));
+  assert.deepEqual(a?.injuries, ["one"]);
+  assert.deepEqual([a.seriesWon, a.seriesLost, a.history.length], [0, 0, 0]);
+  assert.match(problems(raw({ ...series("one", heritageFirst), injured: [{ player: "zed" }] })), /"zed" is not in the players list/);
+});
